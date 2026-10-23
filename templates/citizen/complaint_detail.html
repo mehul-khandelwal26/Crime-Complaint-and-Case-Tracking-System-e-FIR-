@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Complaint #{{ c.complaint_id }} - e-FIR{% endblock %}
+{% block content %}
+
+{% if just_filed %}
+  <div class="alert alert-success">
+    Your complaint was filed successfully. A police officer will review it shortly.
+  </div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Complaint #{{ c.complaint_id }} {{ badge(c.status) }}</h3>
+  <a href="/citizen/complaints" class="btn btn-outline-secondary btn-sm">&larr; Back to my complaints</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-bold">Complaint details</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Crime type</dt>
+          <dd class="col-sm-8">{{ c.crime_type }}{% if c.bns_section %} <small class="text-muted">({{ c.bns_section }})</small>{% endif %}</dd>
+          <dt class="col-sm-4">Station</dt><dd class="col-sm-8">{{ c.station }}</dd>
+          <dt class="col-sm-4">Filed on</dt><dd class="col-sm-8">{{ c.filed_at.strftime('%d %b %Y, %H:%M') }}</dd>
+          <dt class="col-sm-4">Incident</dt><dd class="col-sm-8">{{ c.incident_at.strftime('%d %b %Y, %H:%M') }}</dd>
+          <dt class="col-sm-4">Location</dt><dd class="col-sm-8">{{ c.location }}</dd>
+          <dt class="col-sm-4">Estimated loss</dt><dd class="col-sm-8">₹ {{ '{:,.2f}'.format(c.estimated_loss) }}</dd>
+          <dt class="col-sm-4">Description</dt><dd class="col-sm-8">{{ c.description }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-bold">FIR and case</div>
+      <div class="card-body">
+        {% if c.status == 'FILED' %}
+          <p class="text-muted mb-0">Waiting for a police officer to start reviewing your complaint.</p>
+        {% elif c.status == 'UNDER_REVIEW' %}
+          <p class="text-muted mb-0">Your complaint is being reviewed by the police station.</p>
+        {% elif c.status == 'REJECTED' %}
+          <p class="text-danger mb-0">This complaint was reviewed and rejected. No FIR was registered.</p>
+        {% else %}
+          <dl class="row">
+            <dt class="col-sm-4">FIR number</dt><dd class="col-sm-8">FIR-{{ c.fir_id }}</dd>
+            <dt class="col-sm-4">Registered</dt><dd class="col-sm-8">{{ c.registered_at.strftime('%d %b %Y, %H:%M') }}</dd>
+            {% if c.sections %}
+              <dt class="col-sm-4">Sections</dt><dd class="col-sm-8">{{ c.sections }}</dd>
+            {% endif %}
+            <dt class="col-sm-4">Case number</dt><dd class="col-sm-8">CASE-{{ c.case_id }}</dd>
+            <dt class="col-sm-4">Case opened</dt><dd class="col-sm-8">{{ c.opened_on.strftime('%d %b %Y') }}</dd>
+            {% if c.closed_on %}
+              <dt class="col-sm-4">Case closed</dt><dd class="col-sm-8">{{ c.closed_on.strftime('%d %b %Y') }}</dd>
+            {% endif %}
+            {% if lead %}
+              <dt class="col-sm-4">Lead officer</dt>
+              <dd class="col-sm-8">{{ lead.rank_title }} {{ lead.full_name }} <small class="text-muted">({{ lead.phone }})</small></dd>
+            {% endif %}
+          </dl>
+
+          <div class="fw-bold mb-2">Case progress</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for s in stages %}
+              <span class="badge {{ 'bg-success' if loop.index0 <= case_idx else 'bg-light text-muted border' }}">
+                {{ s.replace('_', ' ') }}
+              </span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if history %}
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-bold">Status history</div>
+      <ul class="list-group list-group-flush">
+        {% for h in history|reverse %}
+          <li class="list-group-item">
+            {% if h.old_status %}{{ badge(h.old_status) }} &rarr;{% endif %} {{ badge(h.new_status) }}
+            <div class="small text-muted">{{ h.changed_at.strftime('%d %b %Y, %H:%M') }} · by {{ h.changed_by }}</div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if hearings %}
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-bold">Court hearings</div>
+      <ul class="list-group list-group-flush">
+        {% for h in hearings %}
+          <li class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <span class="fw-semibold">{{ h.hearing_date.strftime('%d %b %Y, %H:%M') }}</span>
+              {% if h.hearing_date > now %}<span class="badge bg-primary">Upcoming</span>{% endif %}
+            </div>
+            <div class="small text-muted">{{ h.court }}, {{ h.city }}</div>
+            {% if h.outcome %}<div class="small mt-1">Outcome: {{ h.outcome }}</div>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

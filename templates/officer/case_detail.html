@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, severity %}
+{% block title %}CASE-{{ case.case_id }} - e-FIR{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">CASE-{{ case.case_id }} {{ badge(case.status) }}</h3>
+  <a href="/officer/cases" class="btn btn-outline-secondary btn-sm">&larr; Back to cases</a>
+</div>
+
+<div class="card shadow-sm mb-3 border-primary">
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% for s in stages %}
+        <span class="badge {{ 'bg-success' if loop.index0 <= case_idx else 'bg-light text-muted border' }}">
+          {{ s.replace('_', ' ') }}
+        </span>
+      {% endfor %}
+    </div>
+
+    {% if next_stage %}
+      {% if can_advance %}
+        <form method="post" action="/officer/cases/{{ case.case_id }}/advance"
+              onsubmit="return confirm('Move this case to {{ next_stage.replace('_', ' ') }}? This cannot be undone.');">
+          <input type="hidden" name="from_status" value="{{ case.status }}">
+          <button class="btn btn-primary">Move to {{ next_stage.replace('_', ' ') }}</button>
+        </form>
+        {% if next_stage == 'CLOSED' and upcoming > 0 %}
+          <div class="form-text text-warning mt-2">
+            {{ upcoming }} future hearing{{ '' if upcoming == 1 else 's' }} still scheduled.
+            The system will refuse to close this case until they are done.
+          </div>
+        {% endif %}
+      {% else %}
+        <p class="text-muted mb-0">Only officers assigned to this case, or the station head, can change its status.</p>
+      {% endif %}
+    {% else %}
+      <p class="text-success mb-0">This case was closed on {{ case.closed_on.strftime('%d %b %Y') }}.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-bold">Case details</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">FIR</dt>
+          <dd class="col-sm-8">FIR-{{ case.fir_id }} · {{ case.registered_at.strftime('%d %b %Y, %H:%M') }}</dd>
+          <dt class="col-sm-4">Crime type</dt>
+          <dd class="col-sm-8">{{ case.crime_type }} {{ severity(case.severity) }}</dd>
+          {% if case.sections %}<dt class="col-sm-4">Sections</dt><dd class="col-sm-8">{{ case.sections }}</dd>{% endif %}
+          <dt class="col-sm-4">Complainant</dt><dd class="col-sm-8">{{ case.complainant }}</dd>
+          <dt class="col-sm-4">Incident</dt>
+          <dd class="col-sm-8">{{ case.incident_at.strftime('%d %b %Y, %H:%M') }}, {{ case.location }}</dd>
+          <dt class="col-sm-4">Estimated loss</dt><dd class="col-sm-8">₹ {{ '{:,.2f}'.format(case.estimated_loss) }}</dd>
+          <dt class="col-sm-4">Details</dt><dd class="col-sm-8">{{ case.description }}</dd>
+          <dt class="col-sm-4">Opened</dt><dd class="col-sm-8">{{ case.opened_on.strftime('%d %b %Y') }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-bold">Officers</div>
+      <ul class="list-group list-group-flush">
+        {% for o in officers %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ o.rank_title }} {{ o.full_name }}</span>
+            <span class="badge {{ 'bg-primary' if o.role == 'LEAD' else 'bg-secondary' }}">{{ o.role }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6" id="people">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-bold">People involved</div>
+      {% if parties %}
+      <ul class="list-group list-group-flush">
+        {% for p in parties %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ p.full_name }}{% if p.phone %} <small class="text-muted">{{ p.phone }}</small>{% endif %}</span>
+            <span class="badge bg-{{ {'VICTIM':'info text-dark','ACCUSED':'danger','SUSPECT':'warning text-dark','WITNESS':'secondary'}[p.role] }}">{{ p.role }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="card-body text-muted">No one recorded yet.</div>{% endif %}
+
+      {% if can_edit %}
+      <div class="card-footer">
+        <details>
+          <summary class="btn btn-sm btn-outline-primary">+ Add person</summary>
+          <form method="post" action="/officer/cases/{{ case.case_id }}/parties" class="mt-3">
+            <div class="mb-2">
+              <label class="form-label small mb-1">Person</label>
+              <select name="person_id" class="form-select form-select-sm" required>
+                <option value="" selected disabled>Choose a person...</option>
+                {% for p in people %}
+                  <option value="{{ p.person_id }}">{{ p.full_name }}{% if p.phone %} ({{ p.phone }}){% endif %}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small mb-1">Role in this case</label>
+              <select name="role" class="form-select form-select-sm" required>
+                {% for r in party_roles %}<option value="{{ r }}">{{ r.title() }}</option>{% endfor %}
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm">Add to case</button>
+          </form>
+        </details>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6" id="hearings">
+    <div class="card shadow-sm h-100">
+      <div class="card-header fw-bold">Court hearings</div>
+      {% if hearings %}
+      <ul class="list-group list-group-flush">
+        {% for h in hearings %}
+          <li class="list-group-item">
+            <div class="d-flex justify-content-between">
+              <span class="fw-semibold">{{ h.hearing_date.strftime('%d %b %Y, %H:%M') }}</span>
+              {% if h.hearing_date > now %}<span class="badge bg-primary">Upcoming</span>{% endif %}
+            </div>
+            <div class="small text-muted">{{ h.court }}, {{ h.city }}</div>
+            {% if h.outcome %}
+              <div class="small mt-1">Outcome: {{ h.outcome }}</div>
+            {% elif can_edit and h.hearing_date <= now %}
+              <form method="post"
+                    action="/officer/cases/{{ case.case_id }}/hearings/{{ h.hearing_id }}/outcome"
+                    class="d-flex gap-2 mt-2">
+                <input name="outcome" class="form-control form-control-sm"
+                       placeholder="Record the outcome..." maxlength="{{ max_text }}" required>
+                <button class="btn btn-outline-primary btn-sm text-nowrap">Save outcome</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="card-body text-muted">No hearings scheduled.</div>{% endif %}
+
+      {% if can_edit %}
+      <div class="card-footer">
+        <details>
+          <summary class="btn btn-sm btn-outline-primary">+ Schedule hearing</summary>
+          <form method="post" action="/officer/cases/{{ case.case_id }}/hearings" class="mt-3">
+            <div class="mb-2">
+              <label class="form-label small mb-1">Court</label>
+              <select name="court_id" class="form-select form-select-sm" required>
+                <option value="" selected disabled>Choose a court...</option>
+                {% for c in courts %}<option value="{{ c.court_id }}">{{ c.name }}, {{ c.city }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small mb-1">Date and time</label>
+              <input type="datetime-local" name="hearing_date" class="form-control form-control-sm" required>
+              <div class="form-text">It cannot be earlier than the date the case was opened ({{ case.opened_on.strftime('%d %b %Y') }}).</div>
+            </div>
+            <button class="btn btn-primary btn-sm">Schedule</button>
+          </form>
+        </details>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12" id="evidence">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">Evidence</div>
+      {% if evidence %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>#</th><th>Type</th><th>Description</th><th>Collected</th><th>Handovers</th><th>Currently with</th></tr>
+          </thead>
+          <tbody>
+          {% for e in evidence %}
+            <tr>
+              <td>{{ e.evidence_id }}</td>
+              <td><span class="badge bg-secondary">{{ e.evidence_type.replace('_', ' ') }}</span></td>
+              <td>{{ e.description }}</td>
+              <td>{{ e.collected_at.strftime('%d %b %Y') }}<div class="small text-muted">by {{ e.collected_by }}</div></td>
+              <td>{{ e.handovers }}</td>
+              <td>{{ e.holder }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="card-body text-muted">No evidence logged yet.</div>{% endif %}
+
+      {% if can_edit %}
+      <div class="card-footer">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <details>
+              <summary class="btn btn-sm btn-outline-primary">+ Log evidence</summary>
+              <form method="post" action="/officer/cases/{{ case.case_id }}/evidence" class="mt-3">
+                <div class="mb-2">
+                  <label class="form-label small mb-1">Type</label>
+                  <select name="evidence_type" class="form-select form-select-sm" required>
+                    {% for t in evidence_types %}<option value="{{ t }}">{{ t.replace('_', ' ').title() }}</option>{% endfor %}
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small mb-1">What is it?</label>
+                  <input name="description" class="form-control form-control-sm"
+                         maxlength="{{ max_text }}" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small mb-1">Collected at</label>
+                  <input type="datetime-local" name="collected_at" class="form-control form-control-sm"
+                         max="{{ now.strftime('%Y-%m-%dT%H:%M') }}" required>
+                  <div class="form-text">You ({{ officer.full_name }}) are recorded as the collecting officer.</div>
+                </div>
+                <button class="btn btn-primary btn-sm">Log evidence</button>
+              </form>
+            </details>
+          </div>
+
+          {% if evidence %}
+          <div class="col-md-6">
+            <details>
+              <summary class="btn btn-sm btn-outline-secondary">Record handover</summary>
+              <form method="post" action="/officer/cases/{{ case.case_id }}/custody" class="mt-3">
+                <div class="mb-2">
+                  <label class="form-label small mb-1">Evidence item</label>
+                  <select name="evidence_id" class="form-select form-select-sm" required>
+                    <option value="" selected disabled>Choose an item...</option>
+                    {% for e in evidence %}
+                      <option value="{{ e.evidence_id }}">#{{ e.evidence_id }} {{ e.description[:40] }} (with {{ e.holder }})</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small mb-1">Hand over to</label>
+                  <select name="to_officer_id" class="form-select form-select-sm" required>
+                    <option value="" selected disabled>Choose an officer...</option>
+                    {% for o in station_officers %}
+                      <option value="{{ o.officer_id }}">{{ o.rank_title }} {{ o.full_name }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="form-text">The "from" officer is whoever holds the item now. It is worked out automatically.</div>
+                </div>
+                <button class="btn btn-secondary btn-sm">Record handover</button>
+              </form>
+            </details>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">Status history (audit trail)</div>
+      <ul class="list-group list-group-flush">
+        {% for h in history %}
+          <li class="list-group-item">
+            <span class="text-muted me-2">#{{ h.seq_no }}</span>
+            {% if h.old_status %}{{ badge(h.old_status) }} &rarr;{% endif %} {{ badge(h.new_status) }}
+            <span class="small text-muted ms-2">{{ h.changed_at.strftime('%d %b %Y, %H:%M') }} · by {{ h.changed_by }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

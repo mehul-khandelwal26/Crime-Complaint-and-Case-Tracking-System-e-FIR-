@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, severity %}
+{% block title %}Reports - e-FIR{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <div>
+    <h3 class="mb-0">Reports</h3>
+    <div class="text-muted">Your station: {{ officer.station }}. Highlighted rows are your station.</div>
+  </div>
+  <a href="/admin" class="btn btn-outline-secondary btn-sm">&larr; Dashboard</a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3 small">
+  <a href="#r1">1 Pending</a> · <a href="#r2">2 Hotspots</a> · <a href="#r3">3 Caseload</a> ·
+  <a href="#r4">4 Days to FIR</a> · <a href="#r5">5 Repeat offenders</a> · <a href="#r6">6 Stalled</a> ·
+  <a href="#r7">7 Hearings</a> · <a href="#r8">8 Citizen lookup</a> · <a href="#r9">9 Loss</a>
+</div>
+
+<div class="card shadow-sm mb-3" id="r1">
+  <div class="card-header fw-bold">1. Pending cases per station (all stations, ranked)</div>
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th>Rank</th><th>Station</th><th>Pending cases</th></tr></thead>
+    <tbody>
+    {% for r in pending %}
+      <tr class="{{ 'table-primary' if r.station_id == officer.station_id }}">
+        <td>{{ r.rnk }}</td><td>{{ r.station }}</td><td>{{ r.pending }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+
+<div class="card shadow-sm mb-3" id="r2">
+  <div class="card-header fw-bold">2. Crime hotspots by area, crime type and month (top 10, rejected complaints excluded)</div>
+  {% if hotspots %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th>Area</th><th>Station</th><th>Crime type</th><th>Month</th><th>Complaints</th></tr></thead>
+    <tbody>
+    {% for r in hotspots %}
+      <tr><td>{{ r.area }}</td><td>{{ r.station }}</td>
+          <td>{{ r.crime_type }} {{ severity(r.severity) }}</td><td>{{ r.ym }}</td><td>{{ r.n }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="card-body text-muted">No data.</div>{% endif %}
+</div>
+
+<div class="card shadow-sm mb-3" id="r3">
+  <div class="card-header fw-bold">3. Heaviest active caseload (your station)</div>
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th>Officer</th><th>Rank</th><th>Active cases</th><th>As lead</th></tr></thead>
+    <tbody>
+    {% for r in caseload %}
+      <tr><td>{{ r.full_name }}</td><td>{{ r.rank_title }}</td><td>{{ r.active_cases }}</td><td>{{ r.lead_cases }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+
+<div class="card shadow-sm mb-3" id="r4">
+  <div class="card-header fw-bold">4. Average days from complaint to FIR (all stations)</div>
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th>Station</th><th>FIRs registered</th><th>Average days</th></tr></thead>
+    <tbody>
+    {% for r in avg_fir %}
+      <tr class="{{ 'table-primary' if r.station_id == officer.station_id }}">
+        <td>{{ r.station }}</td><td>{{ r.firs }}</td>
+        <td>{{ r.avg_days if r.avg_days is not none else '–' }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+
+<div class="card shadow-sm mb-3" id="r5">
+  <div class="card-header fw-bold">5. Repeat offenders: accused in more than one case (all stations)</div>
+  {% if repeat %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th>Person</th><th>Phone</th><th>Cases</th><th>Which cases</th></tr></thead>
+    <tbody>
+    {% for r in repeat %}
+      <tr><td>{{ r.full_name }}</td><td>{{ r.phone }}</td><td>{{ r.n_cases }}</td><td>{{ r.cases }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="card-body text-muted">Nobody is accused in more than one case.</div>{% endif %}
+</div>
+
+<div class="card shadow-sm mb-3" id="r6">
+  <div class="card-header fw-bold">6. Stalled cases: no activity for {{ stall_days }}+ days (your station)</div>
+  {% if stalled %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th>Case</th><th>Crime type</th><th>Status</th><th>Lead</th><th>Last activity</th><th>Days idle</th></tr></thead>
+    <tbody>
+    {% for r in stalled %}
+      <tr>
+        <td><a href="/officer/cases/{{ r.case_id }}">CASE-{{ r.case_id }}</a></td>
+        <td>{{ r.crime_type }}</td><td>{{ badge(r.status) }}</td><td>{{ r.lead_name }}</td>
+        <td>{{ r.last_activity.strftime('%d %b %Y') }}</td><td class="fw-semibold">{{ r.days_idle }}</td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="card-body text-muted">No stalled cases. Every open case has had recent activity.</div>{% endif %}
+</div>
+
+<div class="card shadow-sm mb-3" id="r7">
+  <div class="card-header fw-bold">7. Upcoming hearings (your station, next 15)</div>
+  {% if hearings %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th>When</th><th>Case</th><th>Crime type</th><th>Court</th></tr></thead>
+    <tbody>
+    {% for h in hearings %}
+      <tr>
+        <td class="fw-semibold">{{ h.hearing_date.strftime('%d %b %Y, %H:%M') }}</td>
+        <td><a href="/officer/cases/{{ h.case_id }}">CASE-{{ h.case_id }}</a></td>
+        <td>{{ h.crime_type }}</td><td>{{ h.court }}, {{ h.city }}</td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="card-body text-muted">No upcoming hearings.</div>{% endif %}
+</div>
+
+<div class="card shadow-sm mb-3" id="r8">
+  <div class="card-header fw-bold">8. A citizen's complaints with FIR and case status (your station)</div>
+  <div class="card-body">
+    <form method="get" action="/admin/reports#r8" class="d-flex gap-2">
+      <select name="citizen_id" class="form-select form-select-sm" style="max-width: 320px;" required>
+        <option value="" disabled {{ 'selected' if citizen_id is none }}>Choose a citizen...</option>
+        {% for p in citizens %}
+          <option value="{{ p.person_id }}" {{ 'selected' if p.person_id == citizen_id }}>{{ p.full_name }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-primary btn-sm">Show</button>
+    </form>
+  </div>
+  {% if citizen_id is not none %}
+    {% if citizen_rows %}
+    <div class="table-responsive"><table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th colspan="5" class="fw-normal">Complaints of <strong>{{ citizen_name }}</strong></th></tr>
+      <tr><th>Complaint</th><th>Crime type</th><th>Complaint status</th><th>FIR</th><th>Case</th></tr></thead>
+      <tbody>
+      {% for r in citizen_rows %}
+        <tr>
+          <td><a href="/officer/complaints/{{ r.complaint_id }}">#{{ r.complaint_id }}</a>
+              <div class="small text-muted">{{ r.filed_at.strftime('%d %b %Y') }}</div></td>
+          <td>{{ r.crime_type }}</td><td>{{ badge(r.complaint_status) }}</td>
+          <td>{% if r.fir_id %}FIR-{{ r.fir_id }}{% else %}<span class="text-muted">–</span>{% endif %}</td>
+          <td>{% if r.case_id %}<a href="/officer/cases/{{ r.case_id }}">CASE-{{ r.case_id }}</a> {{ badge(r.case_status) }}
+              {% else %}<span class="text-muted">–</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% else %}<div class="card-footer text-muted">No complaints from this person at your station.</div>{% endif %}
+  {% endif %}
+</div>
+
+<div class="card shadow-sm mb-3" id="r9">
+  <div class="card-header fw-bold">9. Total estimated loss (rejected complaints excluded)</div>
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th>Station</th><th>Complaints</th><th class="text-end">Estimated loss</th></tr></thead>
+    <tbody>
+    {% for r in loss %}
+      <tr class="{{ 'table-primary' if r.station_id == officer.station_id }}">
+        <td>{{ r.station }}</td><td>{{ r.complaints }}</td>
+        <td class="text-end">₹ {{ '{:,.2f}'.format(r.total_loss) }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot class="table-light fw-bold">
+      <tr><td>Overall</td><td>{{ loss_count }}</td><td class="text-end">₹ {{ '{:,.2f}'.format(loss_total) }}</td></tr>
+    </tfoot></table></div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}File a Complaint - e-FIR{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h4 class="mb-3">File a complaint</h4>
+
+        {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+        <form method="post" action="/citizen/complaints/new">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Crime type *</label>
+              <select name="type_id" class="form-select" required>
+                <option value="">Select...</option>
+                {% for t in crime_types %}
+                  <option value="{{ t.type_id }}" {% if form.get('type_id') == t.type_id|string %}selected{% endif %}>
+                    {{ t.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Police station *</label>
+              <select name="station_id" class="form-select" required>
+                <option value="">Select...</option>
+                {% for s in stations %}
+                  <option value="{{ s.station_id }}" {% if form.get('station_id') == s.station_id|string %}selected{% endif %}>
+                    {{ s.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">When did it happen? *</label>
+              <input type="datetime-local" name="incident_at" class="form-control"
+                     max="{{ max_dt }}" value="{{ form.get('incident_at', '') }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Estimated loss (₹)</label>
+              <input type="number" name="estimated_loss" class="form-control" min="0" step="0.01"
+                     value="{{ form.get('estimated_loss', '0') }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Location of incident *</label>
+              <input name="location" class="form-control" maxlength="255"
+                     value="{{ form.get('location', '') }}" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description *</label>
+              <textarea name="description" class="form-control" rows="5" required>{{ form.get('description', '') }}</textarea>
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-primary">Submit complaint</button>
+            <a href="/citizen" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

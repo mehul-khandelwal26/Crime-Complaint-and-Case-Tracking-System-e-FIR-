@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Case teams - e-FIR{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0">Case teams</h3>
+    <div class="text-muted">Active cases at {{ officer.station }}. Every case has exactly one lead.</div>
+  </div>
+  <a href="/admin" class="btn btn-outline-secondary btn-sm">&larr; Dashboard</a>
+</div>
+
+{% if not cases %}
+  <div class="alert alert-info">There are no active cases at your station.</div>
+{% endif %}
+
+{% for c in cases %}
+<div class="card shadow-sm mb-3" id="case-{{ c.case_id }}">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-bold"><a href="/officer/cases/{{ c.case_id }}" class="text-decoration-none">CASE-{{ c.case_id }}</a>
+      <span class="text-muted fw-normal">· {{ c.crime_type }}</span></span>
+    {{ badge(c.status) }}
+  </div>
+
+  <ul class="list-group list-group-flush">
+    {% for m in c.team %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ m.rank_title }} {{ m.full_name }}
+          <span class="badge {{ 'bg-primary' if m.role == 'LEAD' else 'bg-secondary' }} ms-2">{{ m.role }}</span></span>
+        {% if m.role != 'LEAD' %}
+          <form method="post" action="/admin/cases/{{ c.case_id }}/unassign"
+                onsubmit="return confirm('Remove {{ m.full_name }} from CASE-{{ c.case_id }}?');">
+            <input type="hidden" name="officer_id" value="{{ m.officer_id }}">
+            <button class="btn btn-outline-danger btn-sm">Remove</button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <div class="card-footer">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <details>
+          <summary class="btn btn-sm btn-outline-primary">+ Add assisting officer</summary>
+          {% if c.can_assign %}
+          <form method="post" action="/admin/cases/{{ c.case_id }}/assign" class="d-flex gap-2 mt-3">
+            <select name="officer_id" class="form-select form-select-sm" required>
+              <option value="" selected disabled>Choose an officer...</option>
+              {% for o in c.can_assign %}<option value="{{ o.officer_id }}">{{ o.rank_title }} {{ o.full_name }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-primary btn-sm text-nowrap">Add</button>
+          </form>
+          {% else %}<div class="text-muted small mt-2">Everyone at the station is already on this case.</div>{% endif %}
+        </details>
+      </div>
+      <div class="col-md-6">
+        <details>
+          <summary class="btn btn-sm btn-outline-secondary">Change lead officer</summary>
+          <form method="post" action="/admin/cases/{{ c.case_id }}/lead" class="d-flex gap-2 mt-3"
+                onsubmit="return confirm('Change the lead officer of CASE-{{ c.case_id }}? The current lead becomes an assisting officer.');">
+            <select name="officer_id" class="form-select form-select-sm" required>
+              <option value="" selected disabled>Choose the new lead...</option>
+              {% for o in c.can_lead %}<option value="{{ o.officer_id }}">{{ o.rank_title }} {{ o.full_name }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-secondary btn-sm text-nowrap">Make lead</button>
+          </form>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

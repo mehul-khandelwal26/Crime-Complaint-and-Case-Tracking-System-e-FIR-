@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, severity %}
+{% block title %}Complaints - e-FIR{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h3 class="mb-0">Complaints</h3>
+  <small class="text-muted">{{ officer.station }}</small>
+</div>
+
+<ul class="nav nav-pills mb-3">
+  {% for t in tabs %}
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if t.key == current else '' }}" href="/officer/complaints?status={{ t.key }}">
+        {{ t.label }} <span class="badge bg-light text-dark">{{ t.count }}</span>
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+
+{% if complaints %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Filed on</th><th>Complainant</th><th>Crime type</th><th>Severity</th>
+          <th>Loss</th><th>Status</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in complaints %}
+        <tr>
+          <td>{{ c.complaint_id }}</td>
+          <td>
+            {{ c.filed_at.strftime('%d %b %Y, %H:%M') }}
+            {% if c.status in ('FILED', 'UNDER_REVIEW') %}
+              <div class="small text-muted">{{ c.days_waiting }} day{{ '' if c.days_waiting == 1 else 's' }} ago</div>
+            {% endif %}
+          </td>
+          <td>{{ c.complainant }}</td>
+          <td>{{ c.crime_type }}</td>
+          <td>{{ severity(c.severity) }}</td>
+          <td>₹ {{ '{:,.0f}'.format(c.estimated_loss) }}</td>
+          <td>{{ badge(c.status) }}{% if c.fir_id %} <small class="text-muted">FIR-{{ c.fir_id }}</small>{% endif %}</td>
+          <td><a href="/officer/complaints/{{ c.complaint_id }}" class="btn btn-sm btn-outline-primary">Open</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+  <div class="alert alert-info">No complaints in this view.</div>
+{% endif %}
+{% endblock %}

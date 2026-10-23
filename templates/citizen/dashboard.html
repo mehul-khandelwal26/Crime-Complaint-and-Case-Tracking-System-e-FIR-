@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Citizen Dashboard - e-FIR{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="mb-0">Welcome, {{ user.full_name }}</h3>
+    <small class="text-muted">Citizen portal</small>
+  </div>
+  <a href="/citizen/complaints/new" class="btn btn-primary">+ File a complaint</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm"><div class="card-body">
+      <div class="fs-2 fw-bold">{{ stats.total }}</div><div class="text-muted">Total filed</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm"><div class="card-body">
+      <div class="fs-2 fw-bold">{{ stats.filed|int + stats.under_review|int }}</div>
+      <div class="text-muted">Awaiting police</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm"><div class="card-body">
+      <div class="fs-2 fw-bold text-success">{{ stats.registered }}</div>
+      <div class="text-muted">FIR registered</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm"><div class="card-body">
+      <div class="fs-2 fw-bold text-danger">{{ stats.rejected }}</div>
+      <div class="text-muted">Rejected</div>
+    </div></div>
+  </div>
+</div>
+
+<a href="/citizen/complaints" class="btn btn-outline-dark">View my complaints</a>
+{% endblock %}

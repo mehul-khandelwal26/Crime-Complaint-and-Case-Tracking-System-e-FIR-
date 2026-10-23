@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}My Complaints - e-FIR{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">My complaints</h3>
+  <a href="/citizen/complaints/new" class="btn btn-primary">+ File a complaint</a>
+</div>
+
+{% if complaints %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Filed on</th><th>Crime type</th><th>Station</th>
+          <th>Complaint status</th><th>FIR</th><th>Case status</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in complaints %}
+        <tr>
+          <td>{{ c.complaint_id }}</td>
+          <td>{{ c.filed_at.strftime('%d %b %Y, %H:%M') }}</td>
+          <td>{{ c.crime_type }}</td>
+          <td>{{ c.station }}</td>
+          <td>{{ badge(c.status) }}</td>
+          <td>{% if c.fir_id %}FIR-{{ c.fir_id }}{% else %}<span class="text-muted">-</span>{% endif %}</td>
+          <td>{% if c.case_status %}{{ badge(c.case_status) }}{% else %}<span class="text-muted">-</span>{% endif %}</td>
+          <td><a href="/citizen/complaints/{{ c.complaint_id }}" class="btn btn-sm btn-outline-primary">Details</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">You have not filed any complaints yet.</div>
+{% endif %}
+{% endblock %}

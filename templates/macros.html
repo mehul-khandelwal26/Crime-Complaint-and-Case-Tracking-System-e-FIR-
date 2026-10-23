@@ -1,0 +1,19 @@
+{% macro badge(status) %}
+{% set colors = {
+  'FILED': 'secondary',
+  'UNDER_REVIEW': 'warning text-dark',
+  'REGISTERED': 'success',
+  'REJECTED': 'danger',
+  'OPEN': 'primary',
+  'UNDER_INVESTIGATION': 'info text-dark',
+  'CHARGESHEET_FILED': 'warning text-dark',
+  'IN_TRIAL': 'dark',
+  'CLOSED': 'success'
+} %}
+<span class="badge bg-{{ colors.get(status, 'secondary') }}">{{ status.replace('_', ' ') }}</span>
+{% endmacro %}
+
+{% macro severity(level) %}
+{% set colors = {'LOW': 'secondary', 'MEDIUM': 'info text-dark', 'HIGH': 'warning text-dark', 'CRITICAL': 'danger'} %}
+<span class="badge bg-{{ colors.get(level, 'secondary') }}">{{ level }}</span>
+{% endmacro %}

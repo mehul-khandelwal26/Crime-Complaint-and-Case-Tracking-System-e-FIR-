@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, severity %}
+{% block title %}Cases - e-FIR{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h3 class="mb-0">Cases</h3>
+  <small class="text-muted">{{ officer.station }}</small>
+</div>
+
+<ul class="nav nav-pills mb-3">
+  {% for t in tabs %}
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if t.key == current else '' }}" href="/officer/cases?view={{ t.key }}">
+        {{ t.label }} <span class="badge bg-light text-dark">{{ t.count }}</span>
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+
+{% if cases %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Case</th><th>Crime type</th><th>Complainant</th><th>Lead officer</th>
+          <th>Status</th><th>Last update</th><th>Hearings ahead</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in cases %}
+        {% set idle = (now - c.last_update).days if c.last_update else none %}
+        <tr>
+          <td>CASE-{{ c.case_id }}<div class="small text-muted">FIR-{{ c.fir_id }}</div></td>
+          <td>{{ c.crime_type }} {{ severity(c.severity) }}</td>
+          <td>{{ c.complainant }}</td>
+          <td>{{ c.lead_name or '-' }}{% if c.is_mine %} <span class="badge bg-info text-dark">assigned to you</span>{% endif %}</td>
+          <td>{{ badge(c.status) }}</td>
+          <td>
+            {% if idle is not none %}
+              {{ c.last_update.strftime('%d %b %Y') }}
+              {% if c.status != 'CLOSED' and idle >= 30 %}
+                <div class="small text-danger">{{ idle }} days idle</div>
+              {% endif %}
+            {% else %}-{% endif %}
+          </td>
+          <td>{{ c.upcoming if c.upcoming else '-' }}</td>
+          <td><a href="/officer/cases/{{ c.case_id }}" class="btn btn-sm btn-outline-primary">Open</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+  <div class="alert alert-info">No cases in this view.</div>
+{% endif %}
+{% endblock %}

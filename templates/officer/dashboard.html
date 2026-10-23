@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "macros.html" import severity %}
+{% block title %}Officer Dashboard - e-FIR{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h3 class="mb-0">{{ officer.rank_title }} {{ officer.full_name }}</h3>
+  <small class="text-muted">{{ officer.station }}</small>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <a href="/officer/complaints?status=FILED" class="text-decoration-none">
+      <div class="card text-center shadow-sm"><div class="card-body">
+        <div class="fs-2 fw-bold text-dark">{{ stats.filed }}</div>
+        <div class="text-muted">New complaints</div>
+      </div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="/officer/complaints?status=UNDER_REVIEW" class="text-decoration-none">
+      <div class="card text-center shadow-sm"><div class="card-body">
+        <div class="fs-2 fw-bold text-warning">{{ stats.under_review }}</div>
+        <div class="text-muted">Under review</div>
+      </div></div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm"><div class="card-body">
+      <div class="fs-2 fw-bold text-primary">{{ stats.active_cases }}</div>
+      <div class="text-muted">Active cases (station)</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm"><div class="card-body">
+      <div class="fs-2 fw-bold text-success">{{ stats.my_cases }}</div>
+      <div class="text-muted">My active cases</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header fw-bold d-flex justify-content-between">
+    <span>Oldest unreviewed complaints</span>
+    <a href="/officer/complaints" class="small">View all</a>
+  </div>
+  {% if oldest %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>#</th><th>Complainant</th><th>Crime type</th><th>Severity</th><th>Waiting</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for c in oldest %}
+        <tr>
+          <td>{{ c.complaint_id }}</td>
+          <td>{{ c.complainant }}</td>
+          <td>{{ c.crime_type }}</td>
+          <td>{{ severity(c.severity) }}</td>
+          <td>{{ c.days_waiting }} day{{ '' if c.days_waiting == 1 else 's' }}</td>
+          <td><a href="/officer/complaints/{{ c.complaint_id }}" class="btn btn-sm btn-outline-primary">Review</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="card-body text-muted">No new complaints are waiting. 🎉</div>
+  {% endif %}
+</div>
+{% endblock %}
