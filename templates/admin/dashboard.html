@@ -1,96 +1,148 @@
 {% extends "base.html" %}
 {% from "macros.html" import badge %}
-{% block title %}Station dashboard - e-FIR{% endblock %}
+{% block title %}Station Dashboard - e-FIR Case Tracker{% endblock %}
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex justify-content-between align-items-center mb-4">
   <div>
-    <h3 class="mb-0">Station dashboard</h3>
-    <div class="text-muted">{{ officer.station }}</div>
+    <h3 class="mb-0 fw-bold">
+      <i class="bi bi-building-gear text-primary me-2"></i>Station Admin Dashboard
+    </h3>
+    <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>Jurisdiction: {{ officer.station }}</div>
   </div>
   <div class="d-flex gap-2">
-    <a href="/admin/officers" class="btn btn-outline-primary">Station Officers</a>
-    <a href="/admin/reports" class="btn btn-outline-primary">Reports</a>
-    <a href="/admin/assignments" class="btn btn-primary">Manage case teams</a>
+    <a href="/admin/officers" class="btn btn-soft-primary btn-sm">
+      <i class="bi bi-people me-1"></i>Station Officers
+    </a>
+    <a href="/admin/reports" class="btn btn-soft-primary btn-sm">
+      <i class="bi bi-bar-chart-line me-1"></i>Analytics & Reports
+    </a>
+    <a href="/admin/assignments" class="btn btn-primary btn-sm">
+      <i class="bi bi-diagram-3 me-1"></i>Manage Case Teams
+    </a>
   </div>
 </div>
 
-<div class="row g-3 mb-3">
+<div class="row g-3 mb-4">
   <div class="col-6 col-md">
-    <div class="card shadow-sm text-center h-100"><div class="card-body">
-      <div class="fs-2 fw-bold">{{ complaints.total }}</div><div class="text-muted small">All complaints</div>
-    </div></div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-neutral"><i class="bi bi-folder2-open"></i></div>
+      <div class="stat-number">{{ complaints.total }}</div>
+      <div class="stat-label">All Complaints</div>
+    </div>
   </div>
   <div class="col-6 col-md">
-    <div class="card shadow-sm text-center h-100 border-warning"><div class="card-body">
-      <div class="fs-2 fw-bold">{{ complaints.filed }}</div><div class="text-muted small">New (filed)</div>
-    </div></div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-warning"><i class="bi bi-inbox"></i></div>
+      <div class="stat-number text-dark">{{ complaints.filed }}</div>
+      <div class="stat-label">New (Filed)</div>
+    </div>
   </div>
   <div class="col-6 col-md">
-    <div class="card shadow-sm text-center h-100"><div class="card-body">
-      <div class="fs-2 fw-bold">{{ complaints.under_review }}</div><div class="text-muted small">Under review</div>
-    </div></div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-info"><i class="bi bi-binoculars"></i></div>
+      <div class="stat-number text-dark">{{ complaints.under_review }}</div>
+      <div class="stat-label">Under Review</div>
+    </div>
   </div>
   <div class="col-6 col-md">
-    <div class="card shadow-sm text-center h-100"><div class="card-body">
-      <div class="fs-2 fw-bold">{{ complaints.registered }}</div><div class="text-muted small">Registered</div>
-    </div></div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-success"><i class="bi bi-shield-check"></i></div>
+      <div class="stat-number text-success">{{ complaints.registered }}</div>
+      <div class="stat-label">FIR Registered</div>
+    </div>
   </div>
   <div class="col-6 col-md">
-    <div class="card shadow-sm text-center h-100"><div class="card-body">
-      <div class="fs-2 fw-bold">{{ complaints.rejected }}</div><div class="text-muted small">Rejected</div>
-    </div></div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-danger"><i class="bi bi-x-circle"></i></div>
+      <div class="stat-number text-danger">{{ complaints.rejected }}</div>
+      <div class="stat-label">Rejected</div>
+    </div>
   </div>
 </div>
 
 <div class="row g-3">
   <div class="col-lg-5">
-    <div class="card shadow-sm h-100">
-      <div class="card-header fw-bold">Cases by stage <span class="text-muted fw-normal">({{ active_cases }} active)</span></div>
-      <ul class="list-group list-group-flush">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header fw-bold d-flex justify-content-between align-items-center bg-white py-3">
+        <span><i class="bi bi-pie-chart text-primary me-2"></i>Cases by Stage</span>
+        <span class="badge bg-primary">{{ active_cases }} active</span>
+      </div>
+      <div class="p-0">
         {% for s in stages %}
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            {{ badge(s.name) }}
-            <span class="fw-semibold">{{ s.count }}</span>
-          </li>
+          <div class="d-flex justify-content-between align-items-center px-4 py-3 {% if not loop.last %}border-bottom-subtle{% endif %}">
+            <div>{{ badge(s.name) }}</div>
+            <span class="fw-bold fs-6 text-dark">{{ s.count }}</span>
+          </div>
         {% endfor %}
-      </ul>
+      </div>
     </div>
   </div>
 
   <div class="col-lg-7">
-    <div class="card shadow-sm h-100">
-      <div class="card-header fw-bold">Next hearings</div>
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header fw-bold d-flex justify-content-between align-items-center bg-white py-3">
+        <span><i class="bi bi-bank text-primary me-2"></i>Upcoming Court Hearings</span>
+        <span class="badge bg-secondary">{{ hearings|length }} hearings</span>
+      </div>
       {% if hearings %}
-      <ul class="list-group list-group-flush">
+      <div class="p-0">
         {% for h in hearings %}
-          <li class="list-group-item d-flex justify-content-between">
-            <span><a href="/officer/cases/{{ h.case_id }}">CASE-{{ h.case_id }}</a>
-              <span class="text-muted small">· {{ h.court }}, {{ h.city }}</span></span>
-            <span class="fw-semibold">{{ h.hearing_date.strftime('%d %b %Y, %H:%M') }}</span>
-          </li>
+          <div class="d-flex justify-content-between align-items-center px-4 py-3 {% if not loop.last %}border-bottom-subtle{% endif %}">
+            <div>
+              <a href="/officer/cases/{{ h.case_id }}" class="fw-bold text-decoration-none text-dark">
+                <i class="bi bi-folder2-open text-primary me-1"></i>CASE-{{ h.case_id }}
+              </a>
+              <span class="text-muted small ms-2"><i class="bi bi-geo-alt me-1"></i>{{ h.court }}, {{ h.city }}</span>
+            </div>
+            <span class="badge bg-primary"><i class="bi bi-calendar3 me-1"></i>{{ h.hearing_date.strftime('%d %b %Y, %H:%M') }}</span>
+          </div>
         {% endfor %}
-      </ul>
-      {% else %}<div class="card-body text-muted">No upcoming hearings.</div>{% endif %}
+      </div>
+      {% else %}
+        <div class="card-body text-muted text-center py-5">
+          <i class="bi bi-calendar-check fs-2 text-secondary d-block mb-2"></i>
+          No upcoming court hearings scheduled.
+        </div>
+      {% endif %}
     </div>
   </div>
 
   <div class="col-12">
-    <div class="card shadow-sm">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <span class="fw-bold">Officer workload (active cases)</span>
-        <a href="/admin/officers" class="btn btn-outline-primary btn-sm">Manage Station Officers &rarr;</a>
+    <div class="card shadow-sm border-0">
+      <div class="card-header d-flex justify-content-between align-items-center bg-white py-3">
+        <span class="fw-bold text-dark"><i class="bi bi-person-lines-fill text-primary me-2"></i>Officer Caseload & Investigations</span>
+        <a href="/admin/officers" class="btn btn-soft-primary btn-sm">
+          <i class="bi bi-people me-1"></i>Manage Station Officers &rarr;
+        </a>
       </div>
       <div class="table-responsive">
-        <table class="table align-middle mb-0">
-          <thead class="table-light"><tr><th>Officer</th><th>Rank</th><th>Active cases</th><th>As lead</th></tr></thead>
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Officer Name</th>
+              <th>Rank</th>
+              <th>Active Cases</th>
+              <th>Lead Role</th>
+              <th class="text-end">Workload Status</th>
+            </tr>
+          </thead>
           <tbody>
           {% for w in workload %}
             <tr>
-              <td>{{ w.full_name }}</td>
-              <td>{{ w.rank_title }}</td>
-              <td>{{ w.active_cases }}</td>
-              <td>{{ w.lead_cases }}</td>
+              <td><strong class="text-dark">{{ w.full_name }}</strong></td>
+              <td><span class="badge bg-secondary">{{ w.rank_title }}</span></td>
+              <td><span class="badge bg-secondary">{{ w.active_cases }} cases</span></td>
+              <td><span class="badge bg-primary">{{ w.lead_cases }} as lead</span></td>
+              <td class="text-end">
+                {% if w.active_cases > 3 %}
+                  <span class="badge bg-warning">High Caseload</span>
+                {% elif w.active_cases > 0 %}
+                  <span class="badge bg-info">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Available</span>
+                {% endif %}
+              </td>
             </tr>
           {% endfor %}
           </tbody>

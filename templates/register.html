@@ -1,60 +1,86 @@
 {% extends "base.html" %}
-{% block title %}Register - e-FIR{% endblock %}
+{% block title %}Citizen Registration - e-FIR{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-7">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h4 class="mb-3">Citizen Registration</h4>
+<div class="row justify-content-center py-2">
+  <div class="col-md-8 col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary mb-2" style="width: 56px; height: 56px;">
+            <i class="bi bi-person-vcard fs-3"></i>
+          </div>
+          <h4 class="fw-bold mb-1">Citizen Portal Registration</h4>
+          <div class="text-muted small">Register to lodge online crime complaints and track investigations</div>
+        </div>
 
         {% if error %}
-          <div class="alert alert-danger">{{ error }}</div>
+          <div class="alert alert-danger d-flex align-items-center small" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <div>{{ error }}</div>
+          </div>
         {% endif %}
 
         <form method="post" action="/register">
-          <div class="row g-3">
+          <h6 class="fw-bold text-secondary text-uppercase small mb-3 border-bottom pb-2">
+            <i class="bi bi-person text-primary me-1"></i>Personal Information
+          </h6>
+          
+          <div class="row g-3 mb-4">
             <div class="col-md-8">
-              <label class="form-label">Full name *</label>
-              <input name="full_name" class="form-control" value="{{ form.get('full_name', '') }}" required>
+              <label class="form-label small fw-semibold">Full Name *</label>
+              <input name="full_name" class="form-control" placeholder="e.g. Ramesh Patel" value="{{ form.get('full_name', '') }}" required>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Gender</label>
+              <label class="form-label small fw-semibold">Gender</label>
               <select name="gender" class="form-select">
-                <option value="">-</option>
+                <option value="">Select...</option>
                 <option value="M" {% if form.get('gender') == 'M' %}selected{% endif %}>Male</option>
                 <option value="F" {% if form.get('gender') == 'F' %}selected{% endif %}>Female</option>
                 <option value="O" {% if form.get('gender') == 'O' %}selected{% endif %}>Other</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Date of birth</label>
+              <label class="form-label small fw-semibold">Date of Birth</label>
               <input name="dob" type="date" class="form-control" value="{{ form.get('dob', '') }}">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Phone</label>
-              <input name="phone" class="form-control" value="{{ form.get('phone', '') }}">
+              <label class="form-label small fw-semibold">Mobile Number</label>
+              <input name="phone" class="form-control" placeholder="10-digit mobile" value="{{ form.get('phone', '') }}">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Email</label>
-              <input name="email" type="email" class="form-control" value="{{ form.get('email', '') }}">
+              <label class="form-label small fw-semibold">Email ID</label>
+              <input name="email" type="email" class="form-control" placeholder="name@example.com" value="{{ form.get('email', '') }}">
             </div>
             <div class="col-12">
-              <label class="form-label">Address *</label>
-              <textarea name="address" class="form-control" rows="2" required>{{ form.get('address', '') }}</textarea>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Username *</label>
-              <input name="username" class="form-control" value="{{ form.get('username', '') }}" required>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Password * (min 6 characters)</label>
-              <input name="password" type="password" class="form-control" required>
+              <label class="form-label small fw-semibold">Residential Address *</label>
+              <textarea name="address" class="form-control" rows="2" placeholder="House no, Street, Area, City" required>{{ form.get('address', '') }}</textarea>
             </div>
           </div>
-          <button class="btn btn-primary w-100 mt-4">Create account</button>
+
+          <h6 class="fw-bold text-secondary text-uppercase small mb-3 border-bottom pb-2">
+            <i class="bi bi-shield-lock text-primary me-1"></i>Account Login Credentials
+          </h6>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Choose Username *</label>
+              <input name="username" class="form-control" placeholder="Unique username" value="{{ form.get('username', '') }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Password * (Min 6 characters)</label>
+              <input name="password" type="password" class="form-control" placeholder="Create secure password" required>
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-100 fw-semibold py-2">
+            <i class="bi bi-check2-circle me-1"></i>Complete Registration
+          </button>
         </form>
 
-        <p class="mt-3 mb-0 text-center">Already registered? <a href="/login">Login</a></p>
+        <div class="text-center mt-4 pt-3 border-top">
+          <span class="text-muted small">Already have an account?</span>
+          <a href="/login" class="small fw-semibold ms-1 text-decoration-none">Login here &rarr;</a>
+        </div>
       </div>
     </div>
   </div>

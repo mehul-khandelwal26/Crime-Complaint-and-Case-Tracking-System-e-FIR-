@@ -1,33 +1,65 @@
 {% extends "base.html" %}
 {% from "macros.html" import badge %}
-{% block title %}My Complaints - e-FIR{% endblock %}
+{% block title %}My Complaints - e-FIR Case Tracker{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h3 class="mb-0">My complaints</h3>
-  <a href="/citizen/complaints/new" class="btn btn-primary">+ File a complaint</a>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="mb-0 fw-bold">
+      <i class="bi bi-file-earmark-text text-primary me-2"></i>My Lodged Complaints
+    </h3>
+    <div class="text-muted small">Track real-time status of your crime reports & FIR registrations</div>
+  </div>
+  <a href="/citizen/complaints/new" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>+ File a New Complaint
+  </a>
 </div>
 
 {% if complaints %}
-<div class="card shadow-sm">
+<div class="card shadow-sm border-0">
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
       <thead class="table-light">
         <tr>
-          <th>#</th><th>Filed on</th><th>Crime type</th><th>Station</th>
-          <th>Complaint status</th><th>FIR</th><th>Case status</th><th></th>
+          <th>ID</th>
+          <th>Filed On</th>
+          <th>Offence / Crime Type</th>
+          <th>Jurisdiction Station</th>
+          <th>Police Status</th>
+          <th>FIR Record</th>
+          <th>Judicial Case Stage</th>
+          <th class="text-end">Action</th>
         </tr>
       </thead>
       <tbody>
       {% for c in complaints %}
         <tr>
-          <td>{{ c.complaint_id }}</td>
-          <td>{{ c.filed_at.strftime('%d %b %Y, %H:%M') }}</td>
-          <td>{{ c.crime_type }}</td>
-          <td>{{ c.station }}</td>
+          <td><span class="font-monospace fw-bold">#{{ c.complaint_id }}</span></td>
+          <td>
+            <div>{{ c.filed_at.strftime('%d %b %Y') }}</div>
+            <div class="small text-muted">{{ c.filed_at.strftime('%H:%M') }}</div>
+          </td>
+          <td><strong>{{ c.crime_type }}</strong></td>
+          <td><i class="bi bi-building me-1 text-muted"></i>{{ c.station }}</td>
           <td>{{ badge(c.status) }}</td>
-          <td>{% if c.fir_id %}FIR-{{ c.fir_id }}{% else %}<span class="text-muted">-</span>{% endif %}</td>
-          <td>{% if c.case_status %}{{ badge(c.case_status) }}{% else %}<span class="text-muted">-</span>{% endif %}</td>
-          <td><a href="/citizen/complaints/{{ c.complaint_id }}" class="btn btn-sm btn-outline-primary">Details</a></td>
+          <td>
+            {% if c.fir_id %}
+              <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">FIR-{{ c.fir_id }}</span>
+            {% else %}
+              <span class="text-muted small">Pending Review</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.case_status %}
+              {{ badge(c.case_status) }}
+            {% else %}
+              <span class="text-muted small">—</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="/citizen/complaints/{{ c.complaint_id }}" class="btn btn-sm btn-outline-primary">
+              View Status &rarr;
+            </a>
+          </td>
         </tr>
       {% endfor %}
       </tbody>
@@ -35,6 +67,15 @@
   </div>
 </div>
 {% else %}
-<div class="alert alert-info">You have not filed any complaints yet.</div>
+  <div class="card shadow-sm border-0 text-center py-5">
+    <div class="card-body">
+      <i class="bi bi-folder-check fs-1 text-success d-block mb-2"></i>
+      <h5 class="fw-semibold">No complaints filed yet</h5>
+      <p class="text-muted small mb-3">You have not submitted any crime complaints. Need to lodge one?</p>
+      <a href="/citizen/complaints/new" class="btn btn-primary btn-sm px-4">
+        <i class="bi bi-pencil-square me-1"></i>File Online Complaint
+      </a>
+    </div>
+  </div>
 {% endif %}
 {% endblock %}

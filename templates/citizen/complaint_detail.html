@@ -4,30 +4,87 @@
 {% block content %}
 
 {% if just_filed %}
-  <div class="alert alert-success">
-    Your complaint was filed successfully. A police officer will review it shortly.
+  <div class="alert alert-success shadow-sm mb-4">
+    <i class="bi bi-check2-circle fs-5 me-2"></i>
+    <strong>Complaint Filed Successfully!</strong> A police officer will review it shortly.
   </div>
 {% endif %}
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h3 class="mb-0">Complaint #{{ c.complaint_id }} {{ badge(c.status) }}</h3>
-  <a href="/citizen/complaints" class="btn btn-outline-secondary btn-sm">&larr; Back to my complaints</a>
+  <div>
+    <h3 class="mb-0">
+      <i class="bi bi-file-earmark-text text-primary me-2"></i>Complaint #{{ c.complaint_id }}
+      {{ badge(c.status) }}
+    </h3>
+    <div class="text-muted small">Filed at {{ c.station }} on {{ c.filed_at.strftime('%d %b %Y, %H:%M') }}</div>
+  </div>
+  <a href="/citizen/complaints" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to my complaints
+  </a>
 </div>
+
+{% if c.case_id %}
+<!-- 5-Stage Legal Investigation Pipeline -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body py-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span class="fw-bold text-secondary small text-uppercase tracking-wider">
+        <i class="bi bi-diagram-3-fill text-primary me-1"></i>Judicial Case Investigation Pipeline
+      </span>
+      <span class="badge bg-light text-dark border">CASE-{{ c.case_id }} · {{ stages[case_idx].replace('_', ' ').title() }}</span>
+    </div>
+    <div class="stepper">
+      {% for s in stages %}
+        {% set s_idx = loop.index0 %}
+        <div class="stepper-step {% if s_idx < case_idx %}completed{% elif s_idx == case_idx %}active{% endif %}">
+          <div class="stepper-circle">
+            {% if s_idx < case_idx %}
+              <i class="bi bi-check-lg"></i>
+            {% elif s_idx == case_idx %}
+              <i class="bi bi-record-circle-fill"></i>
+            {% else %}
+              {{ loop.index }}
+            {% endif %}
+          </div>
+          <span class="stepper-label">{{ s.replace('_', ' ').title() }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
 
 <div class="row g-3">
   <div class="col-lg-6">
     <div class="card shadow-sm h-100">
-      <div class="card-header fw-bold">Complaint details</div>
+      <div class="card-header fw-bold d-flex align-items-center">
+        <i class="bi bi-card-text text-primary me-2"></i>Complaint Details
+      </div>
       <div class="card-body">
         <dl class="row mb-0">
-          <dt class="col-sm-4">Crime type</dt>
-          <dd class="col-sm-8">{{ c.crime_type }}{% if c.bns_section %} <small class="text-muted">({{ c.bns_section }})</small>{% endif %}</dd>
-          <dt class="col-sm-4">Station</dt><dd class="col-sm-8">{{ c.station }}</dd>
-          <dt class="col-sm-4">Filed on</dt><dd class="col-sm-8">{{ c.filed_at.strftime('%d %b %Y, %H:%M') }}</dd>
-          <dt class="col-sm-4">Incident</dt><dd class="col-sm-8">{{ c.incident_at.strftime('%d %b %Y, %H:%M') }}</dd>
-          <dt class="col-sm-4">Location</dt><dd class="col-sm-8">{{ c.location }}</dd>
-          <dt class="col-sm-4">Estimated loss</dt><dd class="col-sm-8">₹ {{ '{:,.2f}'.format(c.estimated_loss) }}</dd>
-          <dt class="col-sm-4">Description</dt><dd class="col-sm-8">{{ c.description }}</dd>
+          <dt class="col-sm-4 text-muted small text-uppercase">Crime Type</dt>
+          <dd class="col-sm-8 fw-semibold">
+            {{ c.crime_type }}
+            {% if c.bns_section %}<span class="badge bg-light text-dark border ms-1">{{ c.bns_section }}</span>{% endif %}
+          </dd>
+          
+          <dt class="col-sm-4 text-muted small text-uppercase">Station</dt>
+          <dd class="col-sm-8">{{ c.station }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Filed On</dt>
+          <dd class="col-sm-8">{{ c.filed_at.strftime('%d %b %Y, %H:%M') }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Incident Time</dt>
+          <dd class="col-sm-8">{{ c.incident_at.strftime('%d %b %Y, %H:%M') }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Location</dt>
+          <dd class="col-sm-8"><i class="bi bi-geo-alt text-danger me-1"></i>{{ c.location }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Estimated Loss</dt>
+          <dd class="col-sm-8 text-danger fw-bold">₹ {{ '{:,.2f}'.format(c.estimated_loss) }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Description</dt>
+          <dd class="col-sm-8 text-break">{{ c.description }}</dd>
         </dl>
       </div>
     </div>
@@ -35,40 +92,60 @@
 
   <div class="col-lg-6">
     <div class="card shadow-sm h-100">
-      <div class="card-header fw-bold">FIR and case</div>
+      <div class="card-header fw-bold d-flex align-items-center">
+        <i class="bi bi-file-earmark-check text-primary me-2"></i>FIR & Investigation Status
+      </div>
       <div class="card-body">
         {% if c.status == 'FILED' %}
-          <p class="text-muted mb-0">Waiting for a police officer to start reviewing your complaint.</p>
+          <div class="p-3 bg-light rounded text-center my-3">
+            <i class="bi bi-hourglass-split fs-2 text-warning mb-2 d-block"></i>
+            <h6 class="fw-bold mb-1">Awaiting Station Review</h6>
+            <p class="text-muted small mb-0">Your complaint has been logged into the police dispatch queue and is awaiting initial verification by an officer.</p>
+          </div>
         {% elif c.status == 'UNDER_REVIEW' %}
-          <p class="text-muted mb-0">Your complaint is being reviewed by the police station.</p>
+          <div class="p-3 bg-light rounded text-center my-3">
+            <i class="bi bi-binoculars fs-2 text-info mb-2 d-block"></i>
+            <h6 class="fw-bold mb-1">Under Active Police Review</h6>
+            <p class="text-muted small mb-0">Station personnel are currently verifying the facts to determine cognizable offences and register the official FIR.</p>
+          </div>
         {% elif c.status == 'REJECTED' %}
-          <p class="text-danger mb-0">This complaint was reviewed and rejected. No FIR was registered.</p>
+          <div class="p-3 bg-light rounded text-center my-3">
+            <i class="bi bi-x-octagon fs-2 text-danger mb-2 d-block"></i>
+            <h6 class="fw-bold text-danger mb-1">Complaint Rejected</h6>
+            <p class="text-muted small mb-0">This complaint was closed after preliminary examination. No formal FIR was registered.</p>
+          </div>
         {% else %}
-          <dl class="row">
-            <dt class="col-sm-4">FIR number</dt><dd class="col-sm-8">FIR-{{ c.fir_id }}</dd>
-            <dt class="col-sm-4">Registered</dt><dd class="col-sm-8">{{ c.registered_at.strftime('%d %b %Y, %H:%M') }}</dd>
+          <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted small text-uppercase">FIR Number</dt>
+            <dd class="col-sm-8"><span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-2 py-1 fs-6">FIR-{{ c.fir_id }}</span></dd>
+
+            <dt class="col-sm-4 text-muted small text-uppercase">Registered On</dt>
+            <dd class="col-sm-8">{{ c.registered_at.strftime('%d %b %Y, %H:%M') }}</dd>
+
             {% if c.sections %}
-              <dt class="col-sm-4">Sections</dt><dd class="col-sm-8">{{ c.sections }}</dd>
+              <dt class="col-sm-4 text-muted small text-uppercase">BNS / Legal Acts</dt>
+              <dd class="col-sm-8"><span class="badge bg-secondary">{{ c.sections }}</span></dd>
             {% endif %}
-            <dt class="col-sm-4">Case number</dt><dd class="col-sm-8">CASE-{{ c.case_id }}</dd>
-            <dt class="col-sm-4">Case opened</dt><dd class="col-sm-8">{{ c.opened_on.strftime('%d %b %Y') }}</dd>
+
+            <dt class="col-sm-4 text-muted small text-uppercase">Case File ID</dt>
+            <dd class="col-sm-8 fw-bold">CASE-{{ c.case_id }}</dd>
+
+            <dt class="col-sm-4 text-muted small text-uppercase">Case Opened</dt>
+            <dd class="col-sm-8">{{ c.opened_on.strftime('%d %b %Y') }}</dd>
+
             {% if c.closed_on %}
-              <dt class="col-sm-4">Case closed</dt><dd class="col-sm-8">{{ c.closed_on.strftime('%d %b %Y') }}</dd>
+              <dt class="col-sm-4 text-muted small text-uppercase">Case Closed</dt>
+              <dd class="col-sm-8 text-success fw-bold">{{ c.closed_on.strftime('%d %b %Y') }}</dd>
             {% endif %}
+
             {% if lead %}
-              <dt class="col-sm-4">Lead officer</dt>
-              <dd class="col-sm-8">{{ lead.rank_title }} {{ lead.full_name }} <small class="text-muted">({{ lead.phone }})</small></dd>
+              <dt class="col-sm-4 text-muted small text-uppercase">Lead Investigator</dt>
+              <dd class="col-sm-8">
+                <strong>{{ lead.rank_title }} {{ lead.full_name }}</strong>
+                <div class="small text-muted"><i class="bi bi-telephone me-1"></i>{{ lead.phone }}</div>
+              </dd>
             {% endif %}
           </dl>
-
-          <div class="fw-bold mb-2">Case progress</div>
-          <div class="d-flex flex-wrap gap-2">
-            {% for s in stages %}
-              <span class="badge {{ 'bg-success' if loop.index0 <= case_idx else 'bg-light text-muted border' }}">
-                {{ s.replace('_', ' ') }}
-              </span>
-            {% endfor %}
-          </div>
         {% endif %}
       </div>
     </div>
@@ -77,12 +154,19 @@
   {% if history %}
   <div class="col-lg-6">
     <div class="card shadow-sm h-100">
-      <div class="card-header fw-bold">Status history</div>
+      <div class="card-header fw-bold d-flex align-items-center">
+        <i class="bi bi-clock-history text-primary me-2"></i>Status Audit Trail
+      </div>
       <ul class="list-group list-group-flush">
         {% for h in history|reverse %}
           <li class="list-group-item">
-            {% if h.old_status %}{{ badge(h.old_status) }} &rarr;{% endif %} {{ badge(h.new_status) }}
-            <div class="small text-muted">{{ h.changed_at.strftime('%d %b %Y, %H:%M') }} · by {{ h.changed_by }}</div>
+            <div class="d-flex align-items-center mb-1">
+              {% if h.old_status %}{{ badge(h.old_status) }} <i class="bi bi-arrow-right mx-1 text-muted"></i>{% endif %}
+              {{ badge(h.new_status) }}
+            </div>
+            <div class="small text-muted">
+              <i class="bi bi-calendar-event me-1"></i>{{ h.changed_at.strftime('%d %b %Y, %H:%M') }} · Officer {{ h.changed_by }}
+            </div>
           </li>
         {% endfor %}
       </ul>
@@ -93,16 +177,26 @@
   {% if hearings %}
   <div class="col-lg-6">
     <div class="card shadow-sm h-100">
-      <div class="card-header fw-bold">Court hearings</div>
+      <div class="card-header fw-bold d-flex align-items-center">
+        <i class="bi bi-bank text-primary me-2"></i>Court Hearings
+      </div>
       <ul class="list-group list-group-flush">
         {% for h in hearings %}
           <li class="list-group-item">
-            <div class="d-flex justify-content-between">
-              <span class="fw-semibold">{{ h.hearing_date.strftime('%d %b %Y, %H:%M') }}</span>
-              {% if h.hearing_date > now %}<span class="badge bg-primary">Upcoming</span>{% endif %}
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold"><i class="bi bi-calendar3 me-1 text-primary"></i>{{ h.hearing_date.strftime('%d %b %Y, %H:%M') }}</span>
+              {% if h.hearing_date > now %}
+                <span class="badge bg-primary"><i class="bi bi-alarm me-1"></i>Upcoming</span>
+              {% else %}
+                <span class="badge bg-secondary">Concluded</span>
+              {% endif %}
             </div>
             <div class="small text-muted">{{ h.court }}, {{ h.city }}</div>
-            {% if h.outcome %}<div class="small mt-1">Outcome: {{ h.outcome }}</div>{% endif %}
+            {% if h.outcome %}
+              <div class="callout-outcome small mt-2 p-2 rounded">
+                <strong><i class="bi bi-journal-text me-1"></i>Hearing Outcome:</strong> {{ h.outcome }}
+              </div>
+            {% endif %}
           </li>
         {% endfor %}
       </ul>

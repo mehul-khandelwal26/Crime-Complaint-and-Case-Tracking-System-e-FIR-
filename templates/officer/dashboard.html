@@ -2,69 +2,107 @@
 {% from "macros.html" import severity %}
 {% block title %}Officer Dashboard - e-FIR{% endblock %}
 {% block content %}
-<div class="mb-4">
-  <h3 class="mb-0">{{ officer.rank_title }} {{ officer.full_name }}</h3>
-  <small class="text-muted">{{ officer.station }}</small>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="mb-0 fw-bold">
+      <i class="bi bi-person-badge text-primary me-2"></i>{{ officer.rank_title }} {{ officer.full_name }}
+    </h3>
+    <div class="text-muted small"><i class="bi bi-building me-1"></i>Station: {{ officer.station }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/officer/complaints" class="btn btn-outline-primary">
+      <i class="bi bi-inbox me-1"></i>Complaint Queue
+    </a>
+    <a href="/officer/cases" class="btn btn-primary">
+      <i class="bi bi-folder2-open me-1"></i>Case Files
+    </a>
+  </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-md-3">
     <a href="/officer/complaints?status=FILED" class="text-decoration-none">
-      <div class="card text-center shadow-sm"><div class="card-body">
-        <div class="fs-2 fw-bold text-dark">{{ stats.filed }}</div>
-        <div class="text-muted">New complaints</div>
-      </div></div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-warning"><i class="bi bi-inbox"></i></div>
+        <div class="stat-number">{{ stats.filed }}</div>
+        <div class="stat-label">New Complaints</div>
+      </div>
     </a>
   </div>
   <div class="col-6 col-md-3">
     <a href="/officer/complaints?status=UNDER_REVIEW" class="text-decoration-none">
-      <div class="card text-center shadow-sm"><div class="card-body">
-        <div class="fs-2 fw-bold text-warning">{{ stats.under_review }}</div>
-        <div class="text-muted">Under review</div>
-      </div></div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-info"><i class="bi bi-binoculars"></i></div>
+        <div class="stat-number">{{ stats.under_review }}</div>
+        <div class="stat-label">Under Review</div>
+      </div>
     </a>
   </div>
   <div class="col-6 col-md-3">
-    <div class="card text-center shadow-sm"><div class="card-body">
-      <div class="fs-2 fw-bold text-primary">{{ stats.active_cases }}</div>
-      <div class="text-muted">Active cases (station)</div>
-    </div></div>
+    <a href="/officer/cases?view=active" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-primary"><i class="bi bi-folder2"></i></div>
+        <div class="stat-number text-primary">{{ stats.active_cases }}</div>
+        <div class="stat-label">Station Active Cases</div>
+      </div>
+    </a>
   </div>
   <div class="col-6 col-md-3">
-    <div class="card text-center shadow-sm"><div class="card-body">
-      <div class="fs-2 fw-bold text-success">{{ stats.my_cases }}</div>
-      <div class="text-muted">My active cases</div>
-    </div></div>
+    <a href="/officer/cases?view=mine" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-success"><i class="bi bi-check-circle"></i></div>
+        <div class="stat-number text-success">{{ stats.my_cases }}</div>
+        <div class="stat-label">My Assigned Cases</div>
+      </div>
+    </a>
   </div>
 </div>
 
 <div class="card shadow-sm">
-  <div class="card-header fw-bold d-flex justify-content-between">
-    <span>Oldest unreviewed complaints</span>
-    <a href="/officer/complaints" class="small">View all</a>
+  <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-clock-history text-warning me-2"></i>Oldest Unreviewed Complaints</span>
+    <a href="/officer/complaints" class="small text-decoration-none">View full queue &rarr;</a>
   </div>
   {% if oldest %}
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
-        <tr><th>#</th><th>Complainant</th><th>Crime type</th><th>Severity</th><th>Waiting</th><th></th></tr>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Complainant</th>
+          <th>Crime Type</th>
+          <th>Severity</th>
+          <th>Time Pending</th>
+          <th class="text-end">Action</th>
+        </tr>
       </thead>
       <tbody>
       {% for c in oldest %}
         <tr>
-          <td>{{ c.complaint_id }}</td>
-          <td>{{ c.complainant }}</td>
+          <td><span class="font-monospace fw-bold">#{{ c.complaint_id }}</span></td>
+          <td><strong>{{ c.complainant }}</strong></td>
           <td>{{ c.crime_type }}</td>
           <td>{{ severity(c.severity) }}</td>
-          <td>{{ c.days_waiting }} day{{ '' if c.days_waiting == 1 else 's' }}</td>
-          <td><a href="/officer/complaints/{{ c.complaint_id }}" class="btn btn-sm btn-outline-primary">Review</a></td>
+          <td>
+            <span class="badge {{ 'bg-danger' if c.days_waiting > 5 else ('bg-warning text-dark' if c.days_waiting > 2 else 'bg-secondary') }}">
+              <i class="bi bi-hourglass-split me-1"></i>{{ c.days_waiting }} day{{ '' if c.days_waiting == 1 else 's' }}
+            </span>
+          </td>
+          <td class="text-end">
+            <a href="/officer/complaints/{{ c.complaint_id }}" class="btn btn-sm btn-outline-primary">
+              Review &rarr;
+            </a>
+          </td>
         </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
   {% else %}
-    <div class="card-body text-muted">No new complaints are waiting. 🎉</div>
+    <div class="card-body text-muted text-center py-4">
+      <i class="bi bi-check2-all fs-2 text-success d-block mb-1"></i>
+      All complaints at your station have been addressed!
+    </div>
   {% endif %}
 </div>
 {% endblock %}

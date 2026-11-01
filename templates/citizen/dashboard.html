@@ -1,39 +1,61 @@
 {% extends "base.html" %}
-{% block title %}Citizen Dashboard - e-FIR{% endblock %}
+{% block title %}Citizen Dashboard - e-FIR Case Tracker{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
-    <h3 class="mb-0">Welcome, {{ user.full_name }}</h3>
-    <small class="text-muted">Citizen portal</small>
+    <h3 class="mb-0 fw-bold">Welcome, {{ user.full_name }}</h3>
+    <div class="text-muted small">Citizen Grievance & Crime Reporting Portal</div>
   </div>
-  <a href="/citizen/complaints/new" class="btn btn-primary">+ File a complaint</a>
+  <div class="d-flex gap-2">
+    <a href="/citizen/complaints" class="btn btn-outline-secondary">
+      <i class="bi bi-list-ul me-1"></i>My Complaints
+    </a>
+    <a href="/citizen/complaints/new" class="btn btn-primary">
+      <i class="bi bi-pencil-square me-1"></i>+ File a Complaint
+    </a>
+  </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-md-3">
-    <div class="card text-center shadow-sm"><div class="card-body">
-      <div class="fs-2 fw-bold">{{ stats.total }}</div><div class="text-muted">Total filed</div>
-    </div></div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-primary"><i class="bi bi-file-earmark-text"></i></div>
+      <div class="stat-number">{{ stats.total }}</div>
+      <div class="stat-label">Total Filed</div>
+    </div>
   </div>
   <div class="col-6 col-md-3">
-    <div class="card text-center shadow-sm"><div class="card-body">
-      <div class="fs-2 fw-bold">{{ stats.filed|int + stats.under_review|int }}</div>
-      <div class="text-muted">Awaiting police</div>
-    </div></div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-warning"><i class="bi bi-hourglass-split"></i></div>
+      <div class="stat-number">{{ stats.filed|int + stats.under_review|int }}</div>
+      <div class="stat-label">Awaiting Police</div>
+    </div>
   </div>
   <div class="col-6 col-md-3">
-    <div class="card text-center shadow-sm"><div class="card-body">
-      <div class="fs-2 fw-bold text-success">{{ stats.registered }}</div>
-      <div class="text-muted">FIR registered</div>
-    </div></div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-success"><i class="bi bi-shield-check"></i></div>
+      <div class="stat-number text-success">{{ stats.registered }}</div>
+      <div class="stat-label">FIR Registered</div>
+    </div>
   </div>
   <div class="col-6 col-md-3">
-    <div class="card text-center shadow-sm"><div class="card-body">
-      <div class="fs-2 fw-bold text-danger">{{ stats.rejected }}</div>
-      <div class="text-muted">Rejected</div>
-    </div></div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-danger"><i class="bi bi-x-circle"></i></div>
+      <div class="stat-number text-danger">{{ stats.rejected }}</div>
+      <div class="stat-label">Rejected</div>
+    </div>
   </div>
 </div>
 
-<a href="/citizen/complaints" class="btn btn-outline-dark">View my complaints</a>
+<div class="card shadow-sm border-0 bg-white">
+  <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h5 class="fw-bold mb-1"><i class="bi bi-shield-plus text-primary me-2"></i>Need to report an incident or crime?</h5>
+      <p class="text-muted small mb-0">Submit a detailed complaint online. It will be routed directly to the jurisdiction police station for immediate verification.</p>
+    </div>
+    <a href="/citizen/complaints/new" class="btn btn-primary fw-semibold px-4 text-nowrap">
+      File Online Complaint &rarr;
+    </a>
+  </div>
+</div>
 {% endblock %}

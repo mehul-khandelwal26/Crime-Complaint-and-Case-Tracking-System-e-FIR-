@@ -1,66 +1,81 @@
 {% extends "base.html" %}
-{% block title %}Station Officers - e-FIR{% endblock %}
+{% block title %}Station Officers - e-FIR Case Tracker{% endblock %}
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex justify-content-between align-items-center mb-4">
   <div>
-    <h3 class="mb-0">Station Officers</h3>
-    <div class="text-muted">Police personnel roster at {{ officer.station }}</div>
+    <h3 class="mb-0 fw-bold">
+      <i class="bi bi-people text-primary me-2"></i>Station Officers Roster
+    </h3>
+    <div class="text-muted small">Police personnel assigned to {{ officer.station }}</div>
   </div>
   <div class="d-flex gap-2">
-    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addOfficerModal">
-      + Add New Officer
+    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addOfficerModal">
+      <i class="bi bi-person-plus me-1"></i>+ Add New Officer
     </button>
-    <a href="/admin/assignments" class="btn btn-outline-primary">Case teams</a>
-    <a href="/admin" class="btn btn-outline-secondary">&larr; Dashboard</a>
+    <a href="/admin/assignments" class="btn btn-soft-primary btn-sm">
+      <i class="bi bi-diagram-3 me-1"></i>Case Teams
+    </a>
+    <a href="/admin" class="btn btn-soft-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Dashboard
+    </a>
   </div>
 </div>
 
-<div class="card shadow-sm">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <span class="fw-bold">Officers Posted at this Station ({{ officers|length }})</span>
-    <span class="text-muted small">Can be assigned as Lead or Assisting investigators</span>
+<div class="card shadow-sm border-0">
+  <div class="card-header d-flex justify-content-between align-items-center bg-white py-3">
+    <span class="fw-bold text-dark">
+      <i class="bi bi-shield-check text-primary me-2"></i>Active Personnel ({{ officers|length }})
+    </span>
+    <span class="text-muted small">Authorized to lead or assist criminal investigations</span>
   </div>
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
+      <thead>
         <tr>
           <th>Badge No</th>
           <th>Officer Name</th>
           <th>Rank</th>
-          <th>Phone</th>
-          <th>Login Username</th>
-          <th>Active Cases</th>
-          <th class="text-end">Action</th>
+          <th>Contact Phone</th>
+          <th>System Username</th>
+          <th>Caseload</th>
+          <th class="text-end">Actions</th>
         </tr>
       </thead>
       <tbody>
         {% for o in officers %}
         <tr>
-          <td><span class="font-monospace fw-semibold">{{ o.badge_no }}</span></td>
+          <td><span class="badge bg-light text-dark border font-monospace">{{ o.badge_no }}</span></td>
           <td>
-            <strong>{{ o.full_name }}</strong>
-            {% if o.officer_id == officer.officer_id %}
-              <span class="badge bg-info text-dark ms-1">You (SHO)</span>
-            {% endif %}
+            <div class="d-flex align-items-center">
+              <div class="officer-avatar assisting me-2" style="width: 30px; height: 30px; font-size: 0.85rem;">
+                <i class="bi bi-person"></i>
+              </div>
+              <strong class="text-dark">{{ o.full_name }}</strong>
+              {% if o.officer_id == officer.officer_id %}
+                <span class="badge bg-info ms-2">You (SHO)</span>
+              {% endif %}
+            </div>
           </td>
           <td><span class="badge bg-secondary">{{ o.rank_title }}</span></td>
-          <td>{{ o.phone }}</td>
-          <td><code>{{ o.username or '—' }}</code></td>
+          <td><span class="text-muted"><i class="bi bi-telephone me-1"></i>{{ o.phone }}</span></td>
+          <td><code class="text-primary">{{ o.username or '—' }}</code></td>
           <td>
             {% if o.active_cases > 0 %}
-              <span class="badge bg-primary">{{ o.active_cases }} active</span>
+              <span class="badge bg-primary">{{ o.active_cases }} active cases</span>
             {% else %}
-              <span class="text-muted small">0 cases</span>
+              <span class="text-muted small">Available</span>
             {% endif %}
           </td>
           <td class="text-end">
             {% if o.officer_id == officer.officer_id %}
-              <span class="text-muted small">Current Admin</span>
+              <span class="text-muted small fst-italic">Station Commander</span>
             {% elif o.active_cases == 0 and o.fir_count == 0 and o.evidence_count == 0 %}
               <form method="post" action="/admin/officers/{{ o.officer_id }}/delete" class="d-inline"
                     onsubmit="return confirm('Are you sure you want to remove {{ o.full_name }} from the station?');">
-                <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                <button type="submit" class="btn btn-soft-danger btn-sm py-1 px-2">
+                  <i class="bi bi-trash me-1"></i>Remove
+                </button>
               </form>
             {% else %}
               <span class="badge bg-light text-secondary border" title="Has historical case, FIR, or evidence records that must be preserved for audit">
@@ -78,13 +93,15 @@
 <!-- Modal: Add New Officer -->
 <div class="modal fade" id="addOfficerModal" tabindex="-1" aria-labelledby="addOfficerModalLabel" aria-hidden="true">
   <div class="modal-dialog">
-    <div class="modal-content">
+    <div class="modal-content border-0 shadow">
       <form method="post" action="/admin/officers/new">
-        <div class="modal-header">
-          <h5 class="modal-title" id="addOfficerModalLabel">Add Officer to {{ officer.station }}</h5>
+        <div class="modal-header border-bottom-subtle">
+          <h5 class="modal-title fw-bold" id="addOfficerModalLabel">
+            <i class="bi bi-person-plus text-primary me-2"></i>Add Officer to {{ officer.station }}
+          </h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body py-3">
           <p class="text-muted small mb-3">
             Onboard a newly recruited or transferred officer to this police station. Once created, they can immediately log in and be assigned to active cases.
           </p>
@@ -98,42 +115,61 @@
               <label class="form-label small fw-semibold">Rank / Designation</label>
               <select name="rank_title" class="form-select" required>
                 {% for r in ranks %}
-                  <option value="{{ r }}" {% if r == 'Constable' %}selected{% endif %}>{{ r }}</option>
+                  <option value="{{ r }}">{{ r }}</option>
                 {% endfor %}
               </select>
             </div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Full Name</label>
-            <input type="text" name="full_name" class="form-control" placeholder="e.g. Vikram Jadeja" required>
+            <label class="form-label small fw-semibold">Full Legal Name</label>
+            <input type="text" name="full_name" class="form-control" placeholder="e.g. Vikramaditya Solanki" required>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Contact Phone</label>
+              <input type="tel" name="phone" class="form-control" placeholder="10-digit mobile number" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Gender</label>
+              <select name="gender" class="form-select">
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+                <option value="O">Other</option>
+              </select>
+            </div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Official Phone Number</label>
-            <input type="tel" name="phone" class="form-control" placeholder="e.g. 9825010004" required>
+            <label class="form-label small fw-semibold">Residential Address</label>
+            <input type="text" name="address" class="form-control" placeholder="Police Quarters / Residence address" required>
           </div>
 
-          <hr class="my-3">
+          <hr class="my-3 text-muted">
+          <h6 class="fw-bold small text-primary mb-2">
+            <i class="bi bi-key me-1"></i>Login Portal Account
+          </h6>
 
-          <h6 class="fw-semibold text-primary mb-2">Portal Login Credentials</h6>
-          <div class="row g-2">
+          <div class="row g-2 mb-2">
             <div class="col-md-6">
               <label class="form-label small fw-semibold">Username</label>
-              <input type="text" name="username" class="form-control" placeholder="e.g. vikram_j" required>
+              <input type="text" name="username" class="form-control" placeholder="e.g. vikram_s" required>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Temporary Password</label>
-              <input type="password" name="password" class="form-control" placeholder="Min 6 characters" required>
+              <label class="form-label small fw-semibold">Initial Password</label>
+              <input type="text" name="password" class="form-control" value="demo123" required>
             </div>
           </div>
-          <div class="form-text small mt-1">
-            The officer can use these credentials to log in and manage complaints and investigations assigned to them.
+          <div class="text-muted small" style="font-size: 0.75rem;">
+            Default temporary password is <code>demo123</code>. The officer can use this to sign into the officer portal.
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Create Officer Account</button>
+        <div class="modal-footer border-top-subtle">
+          <button type="button" class="btn btn-soft-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i class="bi bi-check2-circle me-1"></i>Create Officer Account
+          </button>
         </div>
       </form>
     </div>

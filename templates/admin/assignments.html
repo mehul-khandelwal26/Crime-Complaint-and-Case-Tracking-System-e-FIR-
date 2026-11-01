@@ -1,74 +1,124 @@
 {% extends "base.html" %}
 {% from "macros.html" import badge %}
-{% block title %}Case teams - e-FIR{% endblock %}
+{% block title %}Case Teams - e-FIR Case Tracker{% endblock %}
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex justify-content-between align-items-center mb-4">
   <div>
-    <h3 class="mb-0">Case teams</h3>
-    <div class="text-muted">Active cases at {{ officer.station }}. Every case has exactly one lead.</div>
+    <h3 class="mb-0 fw-bold">
+      <i class="bi bi-diagram-3 text-primary me-2"></i>Case Investigation Teams
+    </h3>
+    <div class="text-muted small">Active cases at {{ officer.station }}. Every case has exactly one lead investigator.</div>
   </div>
   <div class="d-flex gap-2">
-    <a href="/admin/officers" class="btn btn-outline-primary btn-sm">+ Add / Manage Officers</a>
-    <a href="/admin" class="btn btn-outline-secondary btn-sm">&larr; Dashboard</a>
+    <a href="/admin/officers" class="btn btn-soft-primary btn-sm">
+      <i class="bi bi-people me-1"></i>Station Officers
+    </a>
+    <a href="/admin" class="btn btn-soft-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Dashboard
+    </a>
   </div>
 </div>
 
 {% if not cases %}
-  <div class="alert alert-info">There are no active cases at your station.</div>
+  <div class="alert alert-info shadow-sm border-0">
+    <i class="bi bi-info-circle me-2"></i>There are no active cases at your station.
+  </div>
 {% endif %}
 
 {% for c in cases %}
-<div class="card shadow-sm mb-3" id="case-{{ c.case_id }}">
+<div class="card case-card mb-4" id="case-{{ c.case_id }}">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <span class="fw-bold"><a href="/officer/cases/{{ c.case_id }}" class="text-decoration-none">CASE-{{ c.case_id }}</a>
-      <span class="text-muted fw-normal">· {{ c.crime_type }}</span></span>
-    {{ badge(c.status) }}
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge-case-id">
+        <i class="bi bi-folder2-open me-1"></i>CASE-{{ c.case_id }}
+      </span>
+      <span class="fw-bold text-dark fs-6">{{ c.crime_type }}</span>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <a href="/officer/cases/{{ c.case_id }}" class="text-decoration-none small text-muted">
+        View Case File <i class="bi bi-arrow-right-short"></i>
+      </a>
+      {{ badge(c.status) }}
+    </div>
   </div>
 
-  <ul class="list-group list-group-flush">
+  <div class="card-body p-0">
     {% for m in c.team %}
-      <li class="list-group-item d-flex justify-content-between align-items-center">
-        <span>{{ m.rank_title }} {{ m.full_name }}
-          <span class="badge {{ 'bg-primary' if m.role == 'LEAD' else 'bg-secondary' }} ms-2">{{ m.role }}</span></span>
+      <div class="team-officer-row {% if not loop.last %}border-bottom-subtle{% endif %}">
+        <div class="d-flex align-items-center">
+          <div class="officer-avatar {{ 'lead' if m.role == 'LEAD' else 'assisting' }} me-3">
+            <i class="bi {{ 'bi-shield-shaded' if m.role == 'LEAD' else 'bi-person-badge' }}"></i>
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-semibold text-dark">{{ m.rank_title }} {{ m.full_name }}</span>
+              {% if m.role == 'LEAD' %}
+                <span class="badge-role-lead">
+                  <i class="bi bi-star-fill text-warning me-1"></i>LEAD
+                </span>
+              {% else %}
+                <span class="badge-role-assisting">
+                  <i class="bi bi-person me-1"></i>ASSISTING
+                </span>
+              {% endif %}
+            </div>
+            <div class="text-muted small">
+              <i class="bi bi-calendar-event me-1"></i>Assigned on {{ m.assigned_on.strftime('%d %b %Y') }}
+            </div>
+          </div>
+        </div>
         {% if m.role != 'LEAD' %}
           <form method="post" action="/admin/cases/{{ c.case_id }}/unassign"
-                onsubmit="return confirm('Remove {{ m.full_name }} from CASE-{{ c.case_id }}?');">
+                onsubmit="return confirm('Remove {{ m.full_name }} from CASE-{{ c.case_id }}?');" class="m-0">
             <input type="hidden" name="officer_id" value="{{ m.officer_id }}">
-            <button class="btn btn-outline-danger btn-sm">Remove</button>
+            <button class="btn btn-soft-danger btn-sm">
+              <i class="bi bi-person-x me-1"></i>Remove
+            </button>
           </form>
         {% endif %}
-      </li>
+      </div>
     {% endfor %}
-  </ul>
+  </div>
 
   <div class="card-footer">
     <div class="row g-3">
       <div class="col-md-6">
-        <details>
-          <summary class="btn btn-sm btn-outline-primary">+ Add assisting officer</summary>
-          {% if c.can_assign %}
-          <form method="post" action="/admin/cases/{{ c.case_id }}/assign" class="d-flex gap-2 mt-3">
-            <select name="officer_id" class="form-select form-select-sm" required>
-              <option value="" selected disabled>Choose an officer...</option>
-              {% for o in c.can_assign %}<option value="{{ o.officer_id }}">{{ o.rank_title }} {{ o.full_name }}</option>{% endfor %}
-            </select>
-            <button class="btn btn-primary btn-sm text-nowrap">Add</button>
-          </form>
-          {% else %}<div class="text-muted small mt-2">Everyone at the station is already on this case.</div>{% endif %}
+        <details class="action-disclosure">
+          <summary class="btn btn-soft-primary btn-sm">
+            <i class="bi bi-person-plus me-1"></i>+ Add assisting officer
+          </summary>
+          <div class="action-drawer mt-2">
+            {% if c.can_assign %}
+            <form method="post" action="/admin/cases/{{ c.case_id }}/assign" class="d-flex gap-2">
+              <select name="officer_id" class="form-select form-select-sm" required>
+                <option value="" selected disabled>Choose an officer...</option>
+                {% for o in c.can_assign %}<option value="{{ o.officer_id }}">{{ o.rank_title }} {{ o.full_name }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-primary btn-sm text-nowrap"><i class="bi bi-check-lg me-1"></i>Assign</button>
+            </form>
+            {% else %}
+              <div class="text-muted small">Everyone posted at this station is already assigned to this case.</div>
+            {% endif %}
+          </div>
         </details>
       </div>
+
       <div class="col-md-6">
-        <details>
-          <summary class="btn btn-sm btn-outline-secondary">Change lead officer</summary>
-          <form method="post" action="/admin/cases/{{ c.case_id }}/lead" class="d-flex gap-2 mt-3"
-                onsubmit="return confirm('Change the lead officer of CASE-{{ c.case_id }}? The current lead becomes an assisting officer.');">
-            <select name="officer_id" class="form-select form-select-sm" required>
-              <option value="" selected disabled>Choose the new lead...</option>
-              {% for o in c.can_lead %}<option value="{{ o.officer_id }}">{{ o.rank_title }} {{ o.full_name }}</option>{% endfor %}
-            </select>
-            <button class="btn btn-secondary btn-sm text-nowrap">Make lead</button>
-          </form>
+        <details class="action-disclosure">
+          <summary class="btn btn-soft-secondary btn-sm">
+            <i class="bi bi-arrow-repeat me-1"></i>Change lead officer
+          </summary>
+          <div class="action-drawer mt-2">
+            <form method="post" action="/admin/cases/{{ c.case_id }}/lead" class="d-flex gap-2"
+                  onsubmit="return confirm('Change the lead officer of CASE-{{ c.case_id }}? The current lead becomes an assisting officer.');">
+              <select name="officer_id" class="form-select form-select-sm" required>
+                <option value="" selected disabled>Choose the new lead...</option>
+                {% for o in c.can_lead %}<option value="{{ o.officer_id }}">{{ o.rank_title }} {{ o.full_name }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-secondary btn-sm text-nowrap"><i class="bi bi-check-lg me-1"></i>Make Lead</button>
+            </form>
+          </div>
         </details>
       </div>
     </div>

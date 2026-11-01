@@ -1,19 +1,29 @@
 {% macro badge(status) %}
-{% set colors = {
-  'FILED': 'secondary',
-  'UNDER_REVIEW': 'warning text-dark',
-  'REGISTERED': 'success',
-  'REJECTED': 'danger',
-  'OPEN': 'primary',
-  'UNDER_INVESTIGATION': 'info text-dark',
-  'CHARGESHEET_FILED': 'warning text-dark',
-  'IN_TRIAL': 'dark',
-  'CLOSED': 'success'
+{% set info = {
+  'FILED': ('secondary', 'bi-file-earmark', 'Filed'),
+  'UNDER_REVIEW': ('warning text-dark', 'bi-hourglass-split', 'Under Review'),
+  'REGISTERED': ('success', 'bi-check-circle', 'Registered (FIR)'),
+  'REJECTED': ('danger', 'bi-x-circle', 'Rejected'),
+  'OPEN': ('primary', 'bi-folder2', 'Open'),
+  'UNDER_INVESTIGATION': ('info text-dark', 'bi-binoculars', 'Under Investigation'),
+  'CHARGESHEET_FILED': ('warning text-dark', 'bi-file-earmark-text', 'Chargesheet Filed'),
+  'IN_TRIAL': ('dark', 'bi-bank', 'In Trial'),
+  'CLOSED': ('success', 'bi-check2-all', 'Closed')
 } %}
-<span class="badge bg-{{ colors.get(status, 'secondary') }}">{{ status.replace('_', ' ') }}</span>
+{% set meta = info.get(status, ('secondary', 'bi-tag', status.replace('_', ' ').title())) %}
+<span class="badge bg-{{ meta[0] }} fw-medium px-2 py-1">
+  <i class="bi {{ meta[1] }} me-1"></i>{{ meta[2] }}
+</span>
 {% endmacro %}
 
 {% macro severity(level) %}
-{% set colors = {'LOW': 'secondary', 'MEDIUM': 'info text-dark', 'HIGH': 'warning text-dark', 'CRITICAL': 'danger'} %}
-<span class="badge bg-{{ colors.get(level, 'secondary') }}">{{ level }}</span>
+{% set meta = {
+  'LOW': ('secondary', 'bi-dash-circle', 'Low'),
+  'MEDIUM': ('info text-dark', 'bi-info-circle', 'Medium'),
+  'HIGH': ('warning text-dark', 'bi-exclamation-circle', 'High'),
+  'CRITICAL': ('danger', 'bi-exclamation-triangle-fill', 'Critical')
+}.get(level, ('secondary', 'bi-dash', level)) %}
+<span class="badge bg-{{ meta[0] }} fw-medium px-2 py-1">
+  <i class="bi {{ meta[1] }} me-1"></i>{{ meta[2] }}
+</span>
 {% endmacro %}

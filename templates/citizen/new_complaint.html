@@ -1,31 +1,47 @@
 {% extends "base.html" %}
-{% block title %}File a Complaint - e-FIR{% endblock %}
+{% block title %}File Online Crime Complaint - e-FIR{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
+<div class="row justify-content-center py-2">
   <div class="col-lg-8">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h4 class="mb-3">File a complaint</h4>
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+          <div>
+            <h4 class="fw-bold mb-1">
+              <i class="bi bi-pencil-square text-primary me-2"></i>Lodge a Crime Complaint
+            </h4>
+            <div class="text-muted small">Please provide precise factual information regarding the incident</div>
+          </div>
+          <a href="/citizen/complaints" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Cancel
+          </a>
+        </div>
 
-        {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+        {% if error %}
+          <div class="alert alert-danger d-flex align-items-center small mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <div>{{ error }}</div>
+          </div>
+        {% endif %}
 
         <form method="post" action="/citizen/complaints/new">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label">Crime type *</label>
+              <label class="form-label small fw-semibold">Nature of Offence / Crime Type *</label>
               <select name="type_id" class="form-select" required>
-                <option value="">Select...</option>
+                <option value="" selected disabled>Select category of crime...</option>
                 {% for t in crime_types %}
                   <option value="{{ t.type_id }}" {% if form.get('type_id') == t.type_id|string %}selected{% endif %}>
-                    {{ t.name }}
+                    {{ t.name }} ({{ t.severity }} Severity)
                   </option>
                 {% endfor %}
               </select>
             </div>
+
             <div class="col-md-6">
-              <label class="form-label">Police station *</label>
+              <label class="form-label small fw-semibold">Jurisdiction Police Station *</label>
               <select name="station_id" class="form-select" required>
-                <option value="">Select...</option>
+                <option value="" selected disabled>Select police station...</option>
                 {% for s in stations %}
                   <option value="{{ s.station_id }}" {% if form.get('station_id') == s.station_id|string %}selected{% endif %}>
                     {{ s.name }}
@@ -33,29 +49,46 @@
                 {% endfor %}
               </select>
             </div>
+
             <div class="col-md-6">
-              <label class="form-label">When did it happen? *</label>
+              <label class="form-label small fw-semibold">Date & Time of Incident *</label>
               <input type="datetime-local" name="incident_at" class="form-control"
                      max="{{ max_dt }}" value="{{ form.get('incident_at', '') }}" required>
+              <div class="form-text small">Cannot be a future date/time.</div>
             </div>
+
             <div class="col-md-6">
-              <label class="form-label">Estimated loss (₹)</label>
-              <input type="number" name="estimated_loss" class="form-control" min="0" step="0.01"
-                     value="{{ form.get('estimated_loss', '0') }}">
+              <label class="form-label small fw-semibold">Estimated Financial Loss (₹)</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light">₹</span>
+                <input type="number" name="estimated_loss" class="form-control" min="0" step="0.01"
+                       placeholder="0.00" value="{{ form.get('estimated_loss', '0') }}">
+              </div>
             </div>
+
             <div class="col-12">
-              <label class="form-label">Location of incident *</label>
-              <input name="location" class="form-control" maxlength="255"
-                     value="{{ form.get('location', '') }}" required>
+              <label class="form-label small fw-semibold">Specific Location of Incident *</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-geo-alt"></i></span>
+                <input name="location" class="form-control" maxlength="255"
+                       placeholder="e.g. Near Sahara Darwaja bus stop, Ring Road, Surat"
+                       value="{{ form.get('location', '') }}" required>
+              </div>
             </div>
+
             <div class="col-12">
-              <label class="form-label">Description *</label>
-              <textarea name="description" class="form-control" rows="5" required>{{ form.get('description', '') }}</textarea>
+              <label class="form-label small fw-semibold">Comprehensive Statement of Facts / Description *</label>
+              <textarea name="description" class="form-control" rows="5"
+                        placeholder="Detail how the incident occurred, descriptions of suspect(s) if known, vehicle numbers, stolen items, etc."
+                        required>{{ form.get('description', '') }}</textarea>
             </div>
           </div>
-          <div class="mt-4 d-flex gap-2">
-            <button class="btn btn-primary">Submit complaint</button>
-            <a href="/citizen" class="btn btn-outline-secondary">Cancel</a>
+
+          <div class="mt-4 pt-3 border-top d-flex gap-2">
+            <button class="btn btn-primary fw-semibold px-4">
+              <i class="bi bi-send me-1"></i>Submit Complaint
+            </button>
+            <a href="/citizen" class="btn btn-outline-secondary">Discard</a>
           </div>
         </form>
       </div>

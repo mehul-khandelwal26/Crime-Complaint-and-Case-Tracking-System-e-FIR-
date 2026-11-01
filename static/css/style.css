@@ -1,0 +1,575 @@
+/* ==========================================================================
+   e-FIR Case Tracker - Modern Professional Portal Stylesheet
+   SVNIT Surat - CS203 DBMS Project
+   Clean, borderless-feel architecture with soft palettes and elegant typography.
+   ========================================================================== */
+
+:root {
+  --primary-navy: #0f2238;
+  --primary-hover: #163252;
+  --accent-blue: #2563eb;
+  --accent-gold: #d97706;
+  
+  --bg-page: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-subtle: #f1f5f9;
+  
+  --border-light: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --text-heading: #0f172a;
+  
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+}
+
+/* Base resets & typography */
+body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Header & Navbar */
+.navbar-gov {
+  background: var(--primary-navy) !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-gov .navbar-brand {
+  font-weight: 700;
+  color: #ffffff !important;
+  letter-spacing: 0.2px;
+}
+
+.navbar-gov .nav-link {
+  color: #cbd5e1 !important;
+  font-weight: 500;
+  font-size: 0.925rem;
+  padding: 0.5rem 0.85rem !important;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease-in-out;
+}
+
+.navbar-gov .nav-link:hover,
+.navbar-gov .nav-link.active {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   Modern Cards - Soft, elevated, borderless-feel containers
+   ========================================================================== */
+.card {
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  overflow: hidden;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md) !important;
+}
+
+.card-header {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  padding: 0.95rem 1.25rem !important;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.card-footer {
+  background-color: #f8fafc !important;
+  border-top: 1px solid var(--border-subtle) !important;
+  padding: 0.85rem 1.25rem !important;
+}
+
+/* List group border cleanup */
+.list-group-flush > .list-group-item {
+  border-color: #f1f5f9 !important;
+  padding: 0.9rem 1.25rem !important;
+  background-color: transparent !important;
+  transition: background-color 0.15s ease;
+}
+
+.list-group-flush > .list-group-item:hover {
+  background-color: #f8fafc !important;
+}
+
+.border-bottom-subtle {
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+/* ==========================================================================
+   Case Investigation Teams (Clean Team Roster & Cards)
+   ========================================================================== */
+.case-card {
+  border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+  margin-bottom: 1.25rem;
+}
+
+.case-card:hover {
+  box-shadow: 0 6px 16px -2px rgba(15, 23, 42, 0.07) !important;
+}
+
+.badge-case-id {
+  background: #f1f5f9;
+  color: var(--primary-navy);
+  font-family: monospace;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+.team-officer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  transition: background-color 0.15s ease;
+}
+
+.team-officer-row:hover {
+  background-color: #f8fafc;
+}
+
+.officer-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.officer-avatar.lead {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.officer-avatar.assisting {
+  background-color: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+.badge-role-lead {
+  background-color: #0f2238;
+  color: #ffffff;
+  font-size: 0.725rem;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.badge-role-assisting {
+  background-color: #f1f5f9;
+  color: #475569;
+  font-size: 0.725rem;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ==========================================================================
+   Details / Summary Disclosure & Action Drawers
+   ========================================================================== */
+details summary {
+  list-style: none !important;
+  cursor: pointer;
+  user-select: none;
+  outline: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+details summary::-webkit-details-marker {
+  display: none !important;
+}
+
+details summary::marker {
+  display: none !important;
+}
+
+.action-drawer {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.callout-outcome {
+  background: #f0f7ff;
+  border: 1px solid #d0e1fd;
+  color: #1e3a8a;
+  border-radius: 6px;
+}
+
+/* ==========================================================================
+   Soft Modern Buttons (Replaces harsh wireframes)
+   ========================================================================== */
+.btn {
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.875rem;
+  transition: all 0.15s ease-in-out;
+}
+
+.btn-primary {
+  background-color: var(--primary-navy) !important;
+  border-color: var(--primary-navy) !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 34, 56, 0.15);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--primary-hover) !important;
+  border-color: var(--primary-hover) !important;
+  box-shadow: 0 3px 8px rgba(15, 34, 56, 0.25);
+  transform: translateY(-1px);
+}
+
+/* Soft primary button (replacing harsh outline) */
+.btn-soft-primary, .btn-outline-primary {
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #dbeafe !important;
+}
+
+.btn-soft-primary:hover, .btn-outline-primary:hover {
+  background-color: var(--primary-navy) !important;
+  color: #ffffff !important;
+  border-color: var(--primary-navy) !important;
+  transform: translateY(-1px);
+}
+
+/* Soft secondary button */
+.btn-soft-secondary, .btn-outline-secondary {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.btn-soft-secondary:hover, .btn-outline-secondary:hover {
+  background-color: #475569 !important;
+  color: #ffffff !important;
+  border-color: #475569 !important;
+  transform: translateY(-1px);
+}
+
+/* Soft danger button */
+.btn-soft-danger, .btn-outline-danger {
+  background-color: #fef2f2 !important;
+  color: #dc2626 !important;
+  border: 1px solid #fee2e2 !important;
+}
+
+.btn-soft-danger:hover, .btn-outline-danger:hover {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+  transform: translateY(-1px);
+}
+
+/* Soft success button */
+.btn-soft-success, .btn-outline-success {
+  background-color: #f0fdf4 !important;
+  color: #16a34a !important;
+  border: 1px solid #dcfce7 !important;
+}
+
+.btn-soft-success:hover, .btn-outline-success:hover {
+  background-color: #16a34a !important;
+  color: #ffffff !important;
+  border-color: #16a34a !important;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Metric / Stat Cards
+   ========================================================================== */
+.stat-card {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1rem;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  height: 100%;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  margin-bottom: 0.65rem;
+}
+
+.stat-icon-primary { background: #e0f2fe; color: #0284c7; }
+.stat-icon-warning { background: #fef3c7; color: #d97706; }
+.stat-icon-success { background: #d1fae5; color: #059669; }
+.stat-icon-danger  { background: #fee2e2; color: #dc2626; }
+.stat-icon-info    { background: #ede9fe; color: #7c3aed; }
+.stat-icon-neutral { background: #f1f5f9; color: #475569; }
+
+.stat-number {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  line-height: 1.1;
+  margin-bottom: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.775rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Tables - Clean, Borderless-feel, High Legibility
+   ========================================================================== */
+.table {
+  margin-bottom: 0;
+  font-size: 0.92rem;
+  --bs-table-bg: transparent;
+  --bs-table-border-color: #f1f5f9;
+}
+
+.table thead th {
+  background-color: var(--bg-subtle) !important;
+  color: #475569 !important;
+  font-size: 0.76rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  font-weight: 600 !important;
+  padding: 0.75rem 1rem !important;
+  border-bottom: 1px solid var(--border-light) !important;
+  border-top: none !important;
+}
+
+.table tbody td {
+  padding: 0.85rem 1rem !important;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.table-hover tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+/* ==========================================================================
+   Form Controls - Modern, Soft & High Quality
+   ========================================================================== */
+.form-control, .form-select {
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  background-color: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  outline: none;
+}
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.825rem;
+  color: #334155;
+  margin-bottom: 0.35rem;
+}
+
+/* ==========================================================================
+   Soft Badges
+   ========================================================================== */
+.badge {
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  letter-spacing: 0.2px;
+}
+
+.badge.bg-primary {
+  background-color: #dbeafe !important;
+  color: #1e40af !important;
+  border: 1px solid #bfdbfe !important;
+}
+
+.badge.bg-success {
+  background-color: #dcfce7 !important;
+  color: #15803d !important;
+  border: 1px solid #bbf7d0 !important;
+}
+
+.badge.bg-warning {
+  background-color: #fef3c7 !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+}
+
+.badge.bg-danger {
+  background-color: #fee2e2 !important;
+  color: #b91c1c !important;
+  border: 1px solid #fecaca !important;
+}
+
+.badge.bg-info {
+  background-color: #e0e7ff !important;
+  color: #4338ca !important;
+  border: 1px solid #c7d2fe !important;
+}
+
+.badge.bg-secondary {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.badge.bg-dark {
+  background-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+/* ==========================================================================
+   Legal Pipeline Stepper
+   ========================================================================== */
+.stepper-container {
+  padding: 0.75rem 0.5rem;
+}
+
+.stepper {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin: 1.25rem 0 0.5rem 0;
+}
+
+.stepper::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  background-color: #e2e8f0;
+  z-index: 1;
+}
+
+.stepper-step {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  flex: 1;
+}
+
+.stepper-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid #cbd5e1;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  transition: all 0.2s ease;
+}
+
+.stepper-step.completed .stepper-circle {
+  background-color: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.stepper-step.active .stepper-circle {
+  background-color: var(--primary-navy);
+  border-color: var(--primary-navy);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(15, 34, 56, 0.12);
+}
+
+.stepper-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #64748b;
+  display: block;
+}
+
+.stepper-step.active .stepper-label {
+  color: var(--primary-navy);
+  font-weight: 700;
+}
+
+.stepper-step.completed .stepper-label {
+  color: #047857;
+  font-weight: 600;
+}
+
+/* Institutional Footer */
+.footer-gov {
+  background-color: #ffffff;
+  border-top: 1px solid var(--border-light);
+  padding: 1.5rem 0;
+  font-size: 0.825rem;
+  color: var(--text-muted);
+}

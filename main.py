@@ -2,6 +2,7 @@ import os
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, Form
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -31,6 +32,8 @@ app.include_router(admin.router)
 app.include_router(cases.router)
 app.include_router(reports.router)
 register_error_handlers(app)
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
 
 HOME = {"CITIZEN": "/citizen", "OFFICER": "/officer", "ADMIN": "/admin"}
 

@@ -1,95 +1,158 @@
 {% extends "base.html" %}
 {% from "macros.html" import badge, severity %}
-{% block title %}Complaint #{{ c.complaint_id }} - e-FIR{% endblock %}
+{% block title %}Complaint Review #{{ c.complaint_id }} - e-FIR{% endblock %}
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h3 class="mb-0">Complaint #{{ c.complaint_id }} {{ badge(c.status) }}</h3>
-  <a href="/officer/complaints" class="btn btn-outline-secondary btn-sm">&larr; Back to complaints</a>
+  <div>
+    <h3 class="mb-0 fw-bold">
+      <i class="bi bi-file-earmark-text text-primary me-2"></i>Complaint #{{ c.complaint_id }}
+      {{ badge(c.status) }}
+    </h3>
+    <div class="text-muted small">Filed at station queue on {{ c.filed_at.strftime('%d %b %Y, %H:%M') }}</div>
+  </div>
+  <a href="/officer/complaints" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to complaints
+  </a>
 </div>
 
 <div class="row g-3">
+  <!-- Complaint Details -->
   <div class="col-lg-7">
     <div class="card shadow-sm h-100">
-      <div class="card-header fw-bold">Complaint details</div>
+      <div class="card-header fw-bold d-flex align-items-center">
+        <i class="bi bi-info-circle text-primary me-2"></i>Complaint Information
+      </div>
       <div class="card-body">
         <dl class="row mb-0">
-          <dt class="col-sm-4">Crime type</dt>
-          <dd class="col-sm-8">{{ c.crime_type }} {{ severity(c.severity) }}
-            {% if c.bns_section %}<div class="small text-muted">{{ c.bns_section }}</div>{% endif %}</dd>
-          <dt class="col-sm-4">Filed on</dt><dd class="col-sm-8">{{ c.filed_at.strftime('%d %b %Y, %H:%M') }}</dd>
-          <dt class="col-sm-4">Incident</dt><dd class="col-sm-8">{{ c.incident_at.strftime('%d %b %Y, %H:%M') }}</dd>
-          <dt class="col-sm-4">Location</dt><dd class="col-sm-8">{{ c.location }}</dd>
-          <dt class="col-sm-4">Estimated loss</dt><dd class="col-sm-8">₹ {{ '{:,.2f}'.format(c.estimated_loss) }}</dd>
-          <dt class="col-sm-4">Description</dt><dd class="col-sm-8">{{ c.description }}</dd>
+          <dt class="col-sm-4 text-muted small text-uppercase">Crime Type</dt>
+          <dd class="col-sm-8 fw-semibold">
+            {{ c.crime_type }} {{ severity(c.severity) }}
+            {% if c.bns_section %}<div class="small text-muted mt-1">{{ c.bns_section }}</div>{% endif %}
+          </dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Filed On</dt>
+          <dd class="col-sm-8">{{ c.filed_at.strftime('%d %b %Y, %H:%M') }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Incident Time</dt>
+          <dd class="col-sm-8">{{ c.incident_at.strftime('%d %b %Y, %H:%M') }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Location</dt>
+          <dd class="col-sm-8"><i class="bi bi-geo-alt text-danger me-1"></i>{{ c.location }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Estimated Loss</dt>
+          <dd class="col-sm-8 text-danger fw-bold">₹ {{ '{:,.2f}'.format(c.estimated_loss) }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Description</dt>
+          <dd class="col-sm-8 text-break">{{ c.description }}</dd>
         </dl>
       </div>
     </div>
   </div>
 
+  <!-- Complainant Identity -->
   <div class="col-lg-5">
     <div class="card shadow-sm h-100">
-      <div class="card-header fw-bold">Complainant</div>
+      <div class="card-header fw-bold d-flex align-items-center">
+        <i class="bi bi-person text-primary me-2"></i>Complainant Identity
+      </div>
       <div class="card-body">
         <dl class="row mb-0">
-          <dt class="col-sm-4">Name</dt><dd class="col-sm-8">{{ c.complainant }}</dd>
-          <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ c.phone or '-' }}</dd>
-          <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ c.email or '-' }}</dd>
-          <dt class="col-sm-4">Address</dt><dd class="col-sm-8">{{ c.address }}</dd>
+          <dt class="col-sm-4 text-muted small text-uppercase">Full Name</dt>
+          <dd class="col-sm-8 fw-bold">{{ c.complainant }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Phone</dt>
+          <dd class="col-sm-8">{{ c.phone or '—' }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Email</dt>
+          <dd class="col-sm-8">{{ c.email or '—' }}</dd>
+
+          <dt class="col-sm-4 text-muted small text-uppercase">Address</dt>
+          <dd class="col-sm-8">{{ c.address }}</dd>
         </dl>
       </div>
     </div>
   </div>
 
-  <!-- Action panel: what you see depends on the complaint's status -->
+  <!-- Action panel -->
   <div class="col-12">
-    <div class="card shadow-sm border-primary">
-      <div class="card-header fw-bold bg-primary text-white">Action</div>
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold d-flex align-items-center">
+        <i class="bi bi-shield-shaded text-primary me-2"></i>Police Station Action Required
+      </div>
       <div class="card-body">
 
         {% if c.status == 'FILED' %}
-          <p>This is a new complaint. Start the review to be able to register an FIR or reject it.</p>
-          <form method="post" action="/officer/complaints/{{ c.complaint_id }}/start-review">
-            <button class="btn btn-primary">Start review</button>
-          </form>
+          <div class="p-3 bg-light rounded d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+              <h6 class="fw-bold mb-1"><i class="bi bi-hourglass-top text-warning me-1"></i>Unreviewed New Complaint</h6>
+              <p class="text-muted small mb-0">Initiate formal verification. Once under review, you can register an official FIR or reject the complaint.</p>
+            </div>
+            <form method="post" action="/officer/complaints/{{ c.complaint_id }}/start-review">
+              <button class="btn btn-primary fw-semibold px-4 text-nowrap">
+                <i class="bi bi-play-circle me-1"></i>Start Review
+              </button>
+            </form>
+          </div>
 
         {% elif c.status == 'UNDER_REVIEW' %}
           <div class="row g-4">
-            <div class="col-md-8">
-              <h6>Register as FIR</h6>
-              <p class="text-muted small mb-2">
-                This creates the FIR and opens a case with you as the lead officer.
+            <div class="col-md-8 border-end">
+              <h6 class="fw-bold text-success mb-1">
+                <i class="bi bi-file-earmark-check me-1"></i>Option 1: Register First Information Report (FIR)
+              </h6>
+              <p class="text-muted small mb-3">
+                Registers the official FIR, opens a judicial Case File, and designates you ({{ officer.rank_title }} {{ officer.full_name }}) as the Lead Investigator.
               </p>
               <form method="post" action="/officer/complaints/{{ c.complaint_id }}/register-fir"
                     onsubmit="return confirm('Register this complaint as an FIR and open a case?');">
-                <label class="form-label">Legal sections applied</label>
-                <input name="sections" class="form-control mb-3" maxlength="255"
-                       value="{{ c.bns_section or '' }}" placeholder="e.g. BNS 303(2)">
-                <button class="btn btn-success">Register FIR</button>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">BNS / Legal Acts Applicable</label>
+                  <input name="sections" class="form-control" maxlength="255"
+                         value="{{ c.bns_section or '' }}" placeholder="e.g. BNS 303(2); IT Act 66D">
+                </div>
+                <button class="btn btn-success fw-semibold px-4">
+                  <i class="bi bi-check-circle me-1"></i>Register FIR & Open Case
+                </button>
               </form>
             </div>
+
             <div class="col-md-4">
-              <h6>Reject</h6>
-              <p class="text-muted small mb-2">Use this if the complaint is not valid. This is final.</p>
+              <h6 class="fw-bold text-danger mb-1">
+                <i class="bi bi-x-circle me-1"></i>Option 2: Reject Complaint
+              </h6>
+              <p class="text-muted small mb-3">
+                If facts do not substantiate a cognizable offence or the complaint is frivolous. (Cannot be undone).
+              </p>
               <form method="post" action="/officer/complaints/{{ c.complaint_id }}/reject"
                     onsubmit="return confirm('Reject this complaint? This cannot be undone.');">
-                <button class="btn btn-outline-danger">Reject complaint</button>
+                <button class="btn btn-outline-danger btn-sm">
+                  <i class="bi bi-slash-circle me-1"></i>Reject Complaint
+                </button>
               </form>
             </div>
           </div>
 
         {% elif c.status == 'REGISTERED' %}
-          <dl class="row mb-0">
-            <dt class="col-sm-3">FIR number</dt><dd class="col-sm-9">FIR-{{ c.fir_id }}</dd>
-            <dt class="col-sm-3">Registered</dt>
-            <dd class="col-sm-9">{{ c.registered_at.strftime('%d %b %Y, %H:%M') }} by {{ c.registered_by_name }}</dd>
-            {% if c.sections %}<dt class="col-sm-3">Sections</dt><dd class="col-sm-9">{{ c.sections }}</dd>{% endif %}
-            <dt class="col-sm-3">Case</dt>
-            <dd class="col-sm-9">CASE-{{ c.case_id }} {{ badge(c.case_status) }}</dd>
-          </dl>
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold fs-5 text-success">
+                <i class="bi bi-check2-circle me-1"></i>FIR-{{ c.fir_id }} Successfully Registered
+              </div>
+              <div class="text-muted small">
+                Registered on {{ c.registered_at.strftime('%d %b %Y, %H:%M') }} by {{ c.registered_by_name }}
+                {% if c.sections %} · Sections: {{ c.sections }}{% endif %}
+              </div>
+            </div>
+            <a href="/officer/cases/{{ c.case_id }}" class="btn btn-primary btn-sm px-3">
+              <i class="bi bi-folder2-open me-1"></i>Open CASE-{{ c.case_id }} &rarr;
+            </a>
+          </div>
 
         {% else %}
-          <p class="text-danger mb-0">This complaint was rejected. No FIR exists for it.</p>
+          <div class="text-danger">
+            <i class="bi bi-x-octagon-fill me-2"></i>This complaint has been rejected. No FIR exists.
+          </div>
         {% endif %}
 
       </div>
