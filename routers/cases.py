@@ -321,22 +321,61 @@ def advance_case(
 @router.post("/{case_id}/parties")
 def add_party(
     request: Request, case_id: int,
-    person_id: int = Form(...),
     role: str = Form(...),
+    mode: str = Form("existing"),
+    person_id: int | None = Form(None),
+    full_name: str = Form(""),
+    address: str = Form(""),
+    phone: str = Form(""),
+    gender: str = Form(""),
     user=Depends(staff),
 ):
     officer = current_officer(user)
     try:
         if role not in PARTY_ROLES:
             raise RuleError("Please choose a valid role.")
+
         with engine.begin() as conn:
             guard_case(conn, case_id, officer, user)
+
+            if mode == "new":
+                name = full_name.strip()
+                addr = address.strip()
+                ph = phone.strip() or None
+                gen = gender.strip() if gender.strip() in ("M", "F", "O") else None
+
+                if not name:
+                    raise RuleError("Full name is required to record a new person.")
+                if not addr:
+                    raise RuleError("Address or last known location is required.")
+
+                pid = None
+                if ph:
+                    existing = conn.execute(
+                        text("SELECT person_id FROM person WHERE phone = :p"), {"p": ph}
+                    ).first()
+                    if existing:
+                        pid = existing.person_id
+
+                if not pid:
+                    pid = conn.execute(
+                        text("""INSERT INTO person (full_name, dob, gender, phone, email, address)
+                                VALUES (:name, NULL, :gender, :phone, NULL, :address)"""),
+                        {"name": name, "gender": gen, "phone": ph, "address": addr},
+                    ).lastrowid
+            else:
+                if not person_id:
+                    raise RuleError("Please select a person from the list.")
+                pid = person_id
+
             conn.execute(
                 text("""INSERT INTO case_party (case_id, person_id, role, added_on)
                         VALUES (:cid, :pid, :role, CURDATE())"""),
-                {"cid": case_id, "pid": person_id, "role": role},
+                {"cid": case_id, "pid": pid, "role": role},
             )
-        flash(request, f"Person added to the case as {role.lower()}.")
+
+        label = "New individual recorded and added" if mode == "new" else "Person added"
+        flash(request, f"{label} to the case as {role.lower()}.")
     except RuleError as e:
         flash(request, str(e), "danger")
     except SQLAlchemyError as e:
