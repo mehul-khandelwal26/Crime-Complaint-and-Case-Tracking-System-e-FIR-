@@ -19,7 +19,10 @@ FastAPI + MySQL 8 + Jinja2/Bootstrap. B.Tech II CSE DBMS project, SVNIT.
    3. `sql/triggers_part2.sql`
    4. Run `SHOW TRIGGERS;` and confirm there are 15 rows
    5. `sql/indexes.sql`
-   6. `sql/seed.sql`
+   6. `sql/views.sql`
+   7. `sql/routines.sql` (stored functions and procedures)
+   8. `sql/seed.sql`
+   *(Optional)* Review `sql/maintenance_crud.sql` for sample UPDATE and DELETE scripts.
 5. Create the demo logins: `python seed_users.py`
 6. Run the app: `uvicorn main:app --reload`, then open http://127.0.0.1:8000
 
