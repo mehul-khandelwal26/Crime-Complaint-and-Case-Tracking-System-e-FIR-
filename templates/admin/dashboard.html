@@ -9,6 +9,7 @@
     <div class="text-muted">{{ officer.station }}</div>
   </div>
   <div class="d-flex gap-2">
+    <a href="/admin/officers" class="btn btn-outline-primary">Station Officers</a>
     <a href="/admin/reports" class="btn btn-outline-primary">Reports</a>
     <a href="/admin/assignments" class="btn btn-primary">Manage case teams</a>
   </div>
@@ -76,7 +77,10 @@
 
   <div class="col-12">
     <div class="card shadow-sm">
-      <div class="card-header fw-bold">Officer workload (active cases)</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Officer workload (active cases)</span>
+        <a href="/admin/officers" class="btn btn-outline-primary btn-sm">Manage Station Officers &rarr;</a>
+      </div>
       <div class="table-responsive">
         <table class="table align-middle mb-0">
           <thead class="table-light"><tr><th>Officer</th><th>Rank</th><th>Active cases</th><th>As lead</th></tr></thead>

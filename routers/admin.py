@@ -3,7 +3,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from auth import require_role
+from auth import require_role, hash_password
 from db import engine, fetch_all, fetch_one
 from helpers import flash, trigger_message
 from templates import templates
@@ -262,3 +262,149 @@ def change_lead(request: Request, case_id: int, officer_id: int = Form(...),
     except SQLAlchemyError as e:
         flash(request, trigger_message(e), "danger")
     return back_to_team(f"#case-{case_id}")
+
+OFFICER_RANKS = ["Constable", "Head Constable", "ASI", "SI", "PI", "ACP", "DCP"]
+
+
+@router.get("/officers")
+def list_officers(request: Request, user=Depends(admin_only)):
+    officer = current_officer(user)
+    sid = officer["station_id"]
+
+    officers = fetch_all(
+        """
+        SELECT o.officer_id, o.badge_no, o.full_name, o.rank_title, o.phone,
+               u.username,
+               (SELECT COUNT(*) FROM case_officer co
+                JOIN case_file cf ON cf.case_id = co.case_id
+                WHERE co.officer_id = o.officer_id AND cf.status <> 'CLOSED') AS active_cases,
+               (SELECT COUNT(*) FROM fir f WHERE f.registered_by = o.officer_id) AS fir_count,
+               (SELECT COUNT(*) FROM evidence e WHERE e.collected_by = o.officer_id) AS evidence_count
+        FROM officer o
+        LEFT JOIN user_account u ON u.officer_id = o.officer_id
+        WHERE o.station_id = :sid
+        ORDER BY FIELD(o.rank_title, 'DCP', 'ACP', 'PI', 'SI', 'ASI', 'Head Constable', 'Constable'), o.full_name
+        """,
+        {"sid": sid},
+    )
+
+    return templates.TemplateResponse(
+        request,
+        "admin/officers.html",
+        {"user": user, "officer": officer, "officers": officers, "ranks": OFFICER_RANKS},
+    )
+
+
+@router.post("/officers/new")
+def add_officer(
+    request: Request,
+    badge_no: str = Form(...),
+    full_name: str = Form(...),
+    rank_title: str = Form(...),
+    phone: str = Form(...),
+    username: str = Form(...),
+    password: str = Form(...),
+    user=Depends(admin_only),
+):
+    me = current_officer(user)
+    sid = me["station_id"]
+
+    badge_no = badge_no.strip()
+    full_name = full_name.strip()
+    rank_title = rank_title.strip()
+    phone = phone.strip()
+    username = username.strip()
+
+    try:
+        if not badge_no or not full_name or not phone or not username or not password:
+            raise RuleError("All fields are required.")
+        if rank_title not in OFFICER_RANKS:
+            raise RuleError("Invalid rank selected.")
+        if len(password) < 6:
+            raise RuleError("Password must be at least 6 characters.")
+
+        with engine.begin() as conn:
+            exists_u = conn.execute(
+                text("SELECT 1 FROM user_account WHERE username = :u"), {"u": username}
+            ).first()
+            if exists_u:
+                raise RuleError("That username is already taken. Please choose another.")
+
+            exists_b = conn.execute(
+                text("SELECT 1 FROM officer WHERE badge_no = :b"), {"b": badge_no}
+            ).first()
+            if exists_b:
+                raise RuleError("That badge number is already registered.")
+
+            new_oid = conn.execute(
+                text("""INSERT INTO officer (badge_no, full_name, rank_title, phone, station_id)
+                        VALUES (:badge, :name, :rank, :phone, :sid)"""),
+                {"badge": badge_no, "name": full_name, "rank": rank_title, "phone": phone, "sid": sid},
+            ).lastrowid
+
+            conn.execute(
+                text("""INSERT INTO user_account (username, password_hash, role, officer_id)
+                        VALUES (:username, :hash, 'OFFICER', :oid)"""),
+                {"username": username, "hash": hash_password(password), "oid": new_oid},
+            )
+
+        flash(request, f"Officer {rank_title} {full_name} ({badge_no}) added. Username: {username}")
+    except RuleError as e:
+        flash(request, str(e), "danger")
+    except SQLAlchemyError as e:
+        flash(request, trigger_message(e), "danger")
+
+    return RedirectResponse("/admin/officers", status_code=303)
+
+
+@router.post("/officers/{officer_id}/delete")
+def delete_officer(request: Request, officer_id: int, user=Depends(admin_only)):
+    me = current_officer(user)
+    sid = me["station_id"]
+
+    try:
+        if officer_id == me["officer_id"]:
+            raise RuleError("You cannot delete your own admin account.")
+
+        with engine.begin() as conn:
+            target = conn.execute(
+                text("SELECT full_name FROM officer WHERE officer_id = :oid AND station_id = :sid"),
+                {"oid": officer_id, "sid": sid},
+            ).first()
+            if not target:
+                raise RuleError("Officer not found at your station.")
+
+            has_cases = conn.execute(
+                text("SELECT 1 FROM case_officer WHERE officer_id = :oid"), {"oid": officer_id}
+            ).first()
+            has_fir = conn.execute(
+                text("SELECT 1 FROM fir WHERE registered_by = :oid"), {"oid": officer_id}
+            ).first()
+            has_ev = conn.execute(
+                text("SELECT 1 FROM evidence WHERE collected_by = :oid"), {"oid": officer_id}
+            ).first()
+            has_custody = conn.execute(
+                text("SELECT 1 FROM custody_log WHERE handed_from = :oid OR handed_to = :oid"), {"oid": officer_id}
+            ).first()
+            has_history = conn.execute(
+                text("SELECT 1 FROM status_history WHERE changed_by = :oid"), {"oid": officer_id}
+            ).first()
+
+            if has_cases or has_fir or has_ev or has_custody or has_history:
+                raise RuleError("Cannot delete this officer: they have historical case/investigation records which must be preserved for audit.")
+
+            conn.execute(
+                text("DELETE FROM user_account WHERE officer_id = :oid"), {"oid": officer_id}
+            )
+            conn.execute(
+                text("DELETE FROM officer WHERE officer_id = :oid AND station_id = :sid"),
+                {"oid": officer_id, "sid": sid},
+            )
+
+        flash(request, f"Officer {target.full_name} was removed from the station.", "warning")
+    except RuleError as e:
+        flash(request, str(e), "danger")
+    except SQLAlchemyError as e:
+        flash(request, trigger_message(e), "danger")
+
+    return RedirectResponse("/admin/officers", status_code=303)

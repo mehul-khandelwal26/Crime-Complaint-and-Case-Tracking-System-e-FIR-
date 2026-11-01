@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Station Officers - e-FIR{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0">Station Officers</h3>
+    <div class="text-muted">Police personnel roster at {{ officer.station }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addOfficerModal">
+      + Add New Officer
+    </button>
+    <a href="/admin/assignments" class="btn btn-outline-primary">Case teams</a>
+    <a href="/admin" class="btn btn-outline-secondary">&larr; Dashboard</a>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-bold">Officers Posted at this Station ({{ officers|length }})</span>
+    <span class="text-muted small">Can be assigned as Lead or Assisting investigators</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Badge No</th>
+          <th>Officer Name</th>
+          <th>Rank</th>
+          <th>Phone</th>
+          <th>Login Username</th>
+          <th>Active Cases</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in officers %}
+        <tr>
+          <td><span class="font-monospace fw-semibold">{{ o.badge_no }}</span></td>
+          <td>
+            <strong>{{ o.full_name }}</strong>
+            {% if o.officer_id == officer.officer_id %}
+              <span class="badge bg-info text-dark ms-1">You (SHO)</span>
+            {% endif %}
+          </td>
+          <td><span class="badge bg-secondary">{{ o.rank_title }}</span></td>
+          <td>{{ o.phone }}</td>
+          <td><code>{{ o.username or '—' }}</code></td>
+          <td>
+            {% if o.active_cases > 0 %}
+              <span class="badge bg-primary">{{ o.active_cases }} active</span>
+            {% else %}
+              <span class="text-muted small">0 cases</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if o.officer_id == officer.officer_id %}
+              <span class="text-muted small">Current Admin</span>
+            {% elif o.active_cases == 0 and o.fir_count == 0 and o.evidence_count == 0 %}
+              <form method="post" action="/admin/officers/{{ o.officer_id }}/delete" class="d-inline"
+                    onsubmit="return confirm('Are you sure you want to remove {{ o.full_name }} from the station?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+              </form>
+            {% else %}
+              <span class="badge bg-light text-secondary border" title="Has historical case, FIR, or evidence records that must be preserved for audit">
+                Active in service
+              </span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Add New Officer -->
+<div class="modal fade" id="addOfficerModal" tabindex="-1" aria-labelledby="addOfficerModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="/admin/officers/new">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addOfficerModalLabel">Add Officer to {{ officer.station }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small mb-3">
+            Onboard a newly recruited or transferred officer to this police station. Once created, they can immediately log in and be assigned to active cases.
+          </p>
+
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Badge Number</label>
+              <input type="text" name="badge_no" class="form-control" placeholder="e.g. GJ-SUR-1004" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Rank / Designation</label>
+              <select name="rank_title" class="form-select" required>
+                {% for r in ranks %}
+                  <option value="{{ r }}" {% if r == 'Constable' %}selected{% endif %}>{{ r }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Full Name</label>
+            <input type="text" name="full_name" class="form-control" placeholder="e.g. Vikram Jadeja" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Official Phone Number</label>
+            <input type="tel" name="phone" class="form-control" placeholder="e.g. 9825010004" required>
+          </div>
+
+          <hr class="my-3">
+
+          <h6 class="fw-semibold text-primary mb-2">Portal Login Credentials</h6>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Username</label>
+              <input type="text" name="username" class="form-control" placeholder="e.g. vikram_j" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Temporary Password</label>
+              <input type="password" name="password" class="form-control" placeholder="Min 6 characters" required>
+            </div>
+          </div>
+          <div class="form-text small mt-1">
+            The officer can use these credentials to log in and manage complaints and investigations assigned to them.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Officer Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
